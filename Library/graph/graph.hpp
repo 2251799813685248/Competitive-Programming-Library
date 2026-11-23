@@ -12,14 +12,14 @@
 #define vall(A) A.begin(), A.end()
 using namespace std;
 using ll = long long;
-using pii = array<int, 2>;
-using pll = array<ll, 2>;
+using pii = array<int,2>;
+using pll = array<ll,2>;
 
 // Graph.hpp
 struct NoWeightGraph {
     int N;                  // 頂点数
     list<list<pii>> E;      // 隣接頂点リスト(重みなし)
-    list<array<ll, 3>> E2;  // 辺番号による辺の管理
+    list<array<int,3>> E2;  // 辺番号による辺の管理
     int M = 0;              // 辺の本数
 
     /// @brief 頂点数を指定して辺のないグラフを構築する。頂点は0-indexedである。
@@ -28,12 +28,6 @@ struct NoWeightGraph {
         N = vertex_num;
         E = list<list<pii>>(N);
     }
-    // /// @brief 事前に作った隣接頂点リストでグラフを構築する。
-    // /// @param E
-    // NoWeightGraph(const list<list<int>> &E_init){
-    //     N = E_init.size();
-    //     E = E_init;
-    // }
 
     // 頂点数を変更する。
     void resize(int new_size) {
@@ -41,7 +35,7 @@ struct NoWeightGraph {
         E.resize(new_size);
     }
     // 辺を追加する。辺にはそれぞれ一意な番号を振らなければならない。省略すれば自動で振ってくれる。
-    void add_undirected_edge(int u, int v, int id = -2147483647) {
+    void add_undirected_edge(int u, int v, int id = -2147483647){
         if (id == -2147483647) {
             id = M;
         }
@@ -50,7 +44,8 @@ struct NoWeightGraph {
         E2.append({u, v, id});
         M++;
     }
-    void add_directed_edge(int u, int v, int id = -2147483647) {
+    // 辺を追加する。辺にはそれぞれ一意な番号を振らなければならない。省略すれば自動で振ってくれる。
+    void add_directed_edge(int u, int v, int id = -2147483647){
         if (id == -2147483647) {
             id = M;
         }
@@ -62,7 +57,7 @@ struct NoWeightGraph {
     /// @brief 始点集合を指定し、そこからの距離のリストを作成する。
     /// @param startpoints
     /// @return
-    list<int> BFS_distance_array(const list<int>& startpoints) {
+    list<int> BFS_distance_array(const list<int>& startpoints){
         deque2<int> q;
         list<int> dist(N, -1);
 
@@ -86,7 +81,7 @@ struct NoWeightGraph {
     /// @brief 始点集合を指定し、それを始点とする経路復元のための情報を作成する。
     /// @param startpoints
     /// @return
-    list<pii> BFS_path_construction_info(const list<int>& startpoints) {
+    list<pii> BFS_path_construction_info(const list<int>& startpoints){
         deque2<int> q;
         list<pii> previous_vertex(N, {-1, -1});  //-1...未確定、0以上...確定
 
@@ -98,9 +93,9 @@ struct NoWeightGraph {
         while (!q.empty()) {
             int now = q.front();
             q.pop();
-            for (auto v : E[now]) {
-                if (previous_vertex[v[0]][1] == -1) {
-                    previous_vertex[v[0]] = {previous_vertex[now][0] + 1, now};
+            for (auto v : E[now]){
+                if (previous_vertex[v[0]][1] == -1){
+                    previous_vertex[v[0]] = {previous_vertex[now][0]+1, now};
                     q.append(v[0]);
                 }
             }
@@ -111,17 +106,15 @@ struct NoWeightGraph {
     /// @brief 頂点gにたどり着くためのパスを求める。ないなら空のリストが返ってくる
     /// @param g
     /// @return
-    list<int> path(int g, const list<pii>& path_info) {
-        if (path_info[g][1] == -1) {
-            return {};
-        }
+    list<int> path(int g, const list<pii>& path_info){
+        if (path_info[g][1] == -1){return {};}
         list<int> res;
-        while (path_info[g][1] != g) {
+        while (path_info[g][1] != g){
             res.append(g);
             g = path_info[g][1];
         }
         res.append(g);
-        reverse(vall(res));
+        res.reverse();
         return res;
     }
 
@@ -321,23 +314,7 @@ struct WeightedGraph {
     ll N;
     list<list<pll>> Edge;
     list<ll> D;  // 直近のDijkstraで求めた距離リスト
-
-    /// @brief 頂点,辺数を指定して自動で入力を受け取ってグラフを構築する
-    /// @param vertex_num
-    /// @param edge_num
-    /// @param directional
-    WeightedGraph(ll vertex_num, ll edge_num, bool directional = false) {
-        N = vertex_num;
-        Edge = list<list<pll>>(N + 1);
-        for (int i = 0; i < edge_num; i++) {
-            ll u, v, w;
-            cin >> u >> v >> w;
-            Edge[u].append({v, w});
-            if (!directional) {
-                Edge[v].append({u, w});
-            }
-        }
-    }
+    
     /// @brief 頂点数を指定して辺のないグラフを構築
     /// @param vertex_num
     WeightedGraph(ll vertex_num) {

@@ -324,7 +324,7 @@ class list{
     }
     inline constexpr void assign(uint n, const T& val){
         reserve(n);
-        sz_ = n;
+        sz_ = n;    
         for (uint i = 0; i < n; i++){
             A[i] = val;
         }

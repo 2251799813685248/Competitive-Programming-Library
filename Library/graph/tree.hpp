@@ -8,8 +8,69 @@
 #include <functional>
 #include <list.hpp>
 #include <utility>
+#include <graph.hpp>
 using namespace std;
 using pii = array<int,2>;
+
+
+struct NoWeightTree : public NoWeightGraph{
+    NoWeightTree(int vertex_num = 0): NoWeightGraph(vertex_num){};
+    
+    void add_directed_edge(int u, int v) = delete;
+    void add_undirected_edge(int u, int v) = delete;
+
+    void add_edge(int u, int v){
+        if (M == N-1){
+            cerr << "Tree must have exactly N-1 edges." << endl;
+            assert(false);
+        }
+        E[u].append({v,M});
+        E[v].append({u,M});
+        E2[M] = {u,v,M};
+        M++;
+    }
+
+    int diameter_length(){
+        auto d = BFS_distance_array({0});
+        int M = -1, Midx = -1;
+        for (int i = 0; i < N; i++){
+            if (d[i] > M){
+                M = d[i];
+                Midx = i;
+            }
+        }
+        d = std::move(BFS_distance_array({Midx}));
+        return *max_element(d.begin(), d.end());
+    }
+    list<int> diameter_path(){
+        auto d = BFS_distance_array({0});
+        int M = -1, Midx = -1;
+        for (int i = 0; i < N; i++){
+            if (d[i] > M){
+                M = d[i];
+                Midx = i;
+            }
+        }
+        auto e = std::move(BFS_path_construction_info({Midx}));
+        M = -1;
+        Midx = -1;
+        for (int i = 0; i < N; i++){
+            if (e[i][0] > M){
+                M = e[i][0];
+                Midx = i;
+            }
+        }
+        return path(Midx, e);
+    }
+
+    void lca_init(){}
+
+    int lca(int u, int v){}
+
+
+
+};
+
 
 /// @brief 与えられた木の重心を1つ見つける 
 template<typename INT> int tree_centroid(int N, const list<list<INT>>& E){
@@ -101,6 +162,91 @@ pair<list<INT>, list<pair<INT, list<INT>>>> subtree_size(int N, const list<list<
     res[root] = dfs(root);
     return make_pair(res, res2);
 }
+
+
+struct HLD{
+    const int N;
+    const int M;
+    const list<list<pii>>& E;
+    const list<array<int,3>> E2;
+
+    list<pii> parent; //{親の番号, 親に行くときに使う辺番号}
+    list<list<int>> heavy_block;
+    list<pii> heavy_block_id; //{どのidのblockか, そのblockでのindex}
+
+
+    HLD(const NoWeightTree& T): N(T.N), M(T.M), E(T.E), E2(T.E2){}
+    HLD() = delete;
+
+    void init(){
+        if (M != N-1){
+            cerr << "Tree must have exactly N-1 edges." << endl;
+            assert(false);
+        }
+        
+        parent.assign(N, {-1, -1});
+        list<bool> used(N, false);
+        list<bool> visiting(N, false);
+        list<int> dfs_order; dfs_order.reserve(N);
+        list<int> subtree_size(N, 0);
+        list<bool> heavy(N-1, false);
+
+        function<void(int,int)> dfs = [&](int now, int prev_edge_id){
+            visiting[now] = true;
+            dfs_order.append(now);
+            int subtree_size_max = -1;
+            int subtree_size_max_edge_id = -1;
+            for (auto [w,id] : E[now]){
+                if (used[w] && visiting[w] && id != prev_edge_id){
+                    cerr << "Cycle detected." << endl;
+                    assert(false);
+                }
+                if (used[w]){continue;}
+                used[w] = true;
+                parent[w][0] = now;
+                parent[w][1] = id;
+                dfs(w, id);
+                subtree_size[now] += subtree_size[w];
+                if (subtree_size_max < subtree_size[w]){
+                    subtree_size_max = subtree_size[w];
+                    subtree_size_max_edge_id = id;
+                }
+            }
+            heavy[subtree_size_max_edge_id] = true;
+            visiting[now] = false;
+            subtree_size[now]++;
+        };
+        used[0] = true;
+        dfs(0,-1);
+
+        used.assign(N,false);
+        
+        heavy_block.clear();
+
+
+        dfs_order.reverse();
+        
+        for (int v : dfs_order){
+            if (used[v]){continue;}
+
+            heavy_block.append({});
+            heavy_block_id[v] = {(int)heavy_block.size()-1, (int)heavy_block[-1].size()};
+            heavy_block[-1].append(v);
+            used[v] = true;
+
+            while (parent[v][0] != -1 && !used[parent[v][0]] && heavy[parent[v][1]]){
+                v = parent[v][0];
+                heavy_block_id[v] = {(int)heavy_block.size()-1, (int)heavy_block[-1].size()};
+                heavy_block[-1].append(v);
+                used[v] = true;
+            }
+            heavy_block[-1].reverse();
+        }
+
+    }
+
+
+};
 
 
 

@@ -159,8 +159,7 @@ struct LazySegTree{
 
 
         while (!lazy_node.empty()){
-            tell_info(lazy_node.back());
-            lazy_node.pop();
+            tell_info(lazy_node.pop());
         }
         info ret = e;
         int left = L;
@@ -205,8 +204,7 @@ struct LazySegTree{
 
         while (!lazy_node.empty()){
             tell_info(lazy_node.back());
-            lazy_node_flipped.append(lazy_node.back());
-            lazy_node.pop();
+            lazy_node_flipped.append(lazy_node.pop());
         }
         int left = L;
         while (left < R){
