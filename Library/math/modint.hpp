@@ -13,8 +13,8 @@ template <uint M>
 struct constant_modint {
     static constexpr uint mod_value = M;
     uint val;
-    constant_modint() : val(0) {}
-    template <class T> constant_modint(T x) {
+    inline constexpr constant_modint() : val(0) {}
+    template<class T> inline constexpr constant_modint(T x) {
         ll y = (ll)(x % (ll)M);
         if (y < 0) y += M;
         val = y;
@@ -76,7 +76,7 @@ struct constant_modint {
 template <int id = -1>
 struct dynamic_modint {
     uint val;
-    static uint& mod() {
+    inline constexpr static uint& mod() {
         static uint M = 998244353;
         return M;
     }
@@ -84,8 +84,8 @@ struct dynamic_modint {
         mod() = m;
     }
 
-    dynamic_modint() : val(0) {}
-    template <class T> dynamic_modint(T x) {
+    inline constexpr dynamic_modint() : val(0) {}
+    template<class T> inline constexpr dynamic_modint(T x) {
         ll y = x % (ll)mod();
         if (y < 0) y += mod();
         val = (uint)y;

@@ -2,6 +2,7 @@
 #define MATH_FUNCTION_HPP_
 
 #include <array>
+#include <bit>
 #include <cmath>
 #include <cassert>
 using namespace std;
@@ -248,26 +249,7 @@ inline constexpr ll cipolla(ll a, const ll M){
     return x[0];
 }
 
-/// @brief x以下の最大の2冪を返す。0は0が返る。 
-inline constexpr ull lowerpow2(ull x){
-    if (x == 0){return 0;}
-    return 1ull<<(63-__builtin_clzll(x));
-}
-/// @brief x以上の最小の2冪を返す。0は0が返る。 
-inline constexpr ull upperpow2(ull x){
-    if (x == 0){return 0;}
-    if (x == 1){return 1;}
-    return 1ull<<(64-__builtin_clzll(x-1));
-}
-/// @brief xのpopcountを求める 
-inline constexpr int popcount(ull x){
-    return __builtin_popcountll(x);
-}
-/// @brief xのbit lengthを求める。
-inline constexpr int bit_length(ull x){
-    if (x == 0){return 0;}
-    return 64-__builtin_clzll(x);
-}
+
 
 
 

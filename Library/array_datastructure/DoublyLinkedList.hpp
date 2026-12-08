@@ -46,10 +46,12 @@ struct DoublyLinkedList{
         iterator(){}
 
         T& operator*() const{
+#ifdef DEBUG_a1073741824
             if (LLN == nullptr || LLN->next == nullptr){
                 cerr << "Getting Element of end() iterator" << endl;
                 assert(false);
             }
+#endif
             return LLN->val;
         }
 
@@ -57,10 +59,12 @@ struct DoublyLinkedList{
         bool operator!=(const iterator &other) const {return LLN != other.LLN;}
 
         iterator& operator++(){
+#ifdef DEBUG_a1073741824
             if (LLN->next == nullptr){
                 cerr << "Index Out Of Bounds(iterator access)" << endl;
                 assert(false);
             }
+#endif
             LLN = LLN->next;
             return *this;
         }
@@ -71,10 +75,12 @@ struct DoublyLinkedList{
         }
 
         iterator& operator--(){
+#ifdef DEBUG_a1073741824
             if (LLN->prev == nullptr){
                 cerr << "Index Out Of Bounds(iterator access)" << endl;
                 assert(false);
             }
+#endif
             LLN = LLN->prev;
             return *this;
         }
@@ -90,10 +96,12 @@ struct DoublyLinkedList{
                 return (*this) -= -amount;
             }
             for (int i = 0; i < amount; i++){
+#ifdef DEBUG_a1073741824
                 if (LLN->next == nullptr){
                     cerr << "Index Out Of Bounds(iterator access)" << endl;
                     assert(false);
                 }
+#endif
                 LLN = LLN->next;
             }
             return *this;
@@ -109,10 +117,12 @@ struct DoublyLinkedList{
                 return (*this) += -amount;
             }
             for (int i = 0; i < amount; i++){
+#ifdef DEBUG_a1073741824
                 if (LLN->prev == nullptr){
                     cerr << "Index Out Of Bounds(iterator access)" << endl;
                     assert(false);
                 }
+#endif
                 LLN = LLN->prev;
             }
             return *this;
@@ -144,6 +154,9 @@ struct DoublyLinkedList{
         back->val = val;
         back->next = new LinkedListNode;
         back->next->prev = back;
+#ifdef DEBUG_a1073741824
+        back->next->next = nullptr;
+#endif
         back = back->next;
         sz++;
     }

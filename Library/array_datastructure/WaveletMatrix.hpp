@@ -101,12 +101,16 @@ struct FullyIndexableDictionary{
 
     /// @brief 指定位置を1にする
     void write_1(const ull idx){
+#ifdef DEBUG_a1073741824
         assert(!initialized && idx < length);
+#endif
         data[idx>>6] |= 1ull<<(idx & 63);
     }
     /// @brief 指定位置を0にする
     void write_0(const ull idx){
+#ifdef DEBUG_a1073741824
         assert(!initialized && idx < length);
+#endif
         data[idx>>6] &= ~(1ull<<(idx & 63));
     }
     /// @brief 初期化して、ブロックごとの累積和も更新
@@ -155,11 +159,15 @@ struct FullyIndexableDictionary{
     }
 
     inline bool at(const ull idx){
+#ifdef DEBUG_a1073741824
         assert(initialized && idx < length);
+#endif
         return data[idx>>6] & (1ull<<(idx & 63));
     }
     inline bool operator[](const ull idx){
+#ifdef DEBUG_a1073741824
         assert(initialized && idx < length);
+#endif
         return data[idx>>6] & (1ull<<(idx & 63));
     }
     inline size_t size(){
@@ -170,7 +178,9 @@ struct FullyIndexableDictionary{
     /// @param idx
     /// @return
     inline int rank_1(const ull idx){
+#ifdef DEBUG_a1073741824
         assert(initialized && idx <= length);
+#endif
         return largeblock[idx>>6]+__builtin_popcountll(data[idx>>6] & (((1ull<<(idx & 63))-1) * 2+1));
     }
     /// @brief 区間[0, idx]の中にいくつ0があるか
@@ -211,10 +221,12 @@ struct FullyIndexableDictionary{
     /// @param k
     /// @attention そのような1がなければ-1が返る。
     int select_1(const ull k){
+#ifdef DEBUG_a1073741824
         if (!initialized){
             cerr<<"Not Initialized"<<endl;
             assert(false);
         }
+#endif
         if (k >= largeblock[(length+63)>>6]){
             return -1;
         }
@@ -234,10 +246,12 @@ struct FullyIndexableDictionary{
     /// @param k
     /// @attention そのような1がなければ-1が返る。
     int select_0(const ull k){
+#ifdef DEBUG_a1073741824
         if (!initialized){
             cerr<<"Not Initialized"<<endl;
             assert(false);
         }
+#endif
         if (k >= length-largeblock[(length+63)>>6]){
             return -1;
         }
@@ -278,9 +292,9 @@ struct WaveletMatrix{
             for (size_t j = 0; j < max_size; j++){
                 if (A[j] & (e<<i)){
                     M[i].write_1(j);
-                    C.append(A[j]);
+                    C.push_back(A[j]);
                 } else {
-                    B.append(A[j]);
+                    B.push_back(A[j]);
                     zcnt[i]++;
                 }
             }
@@ -297,7 +311,7 @@ struct WaveletMatrix{
         }
         for (size_t i = 0; i < max_size;){
             size_t j = i;
-            while (A[i] == A[j] && j < max_size){
+            while (j < max_size && A[i] == A[j]){
                 j++;
             }
             first_appear.append({A[i], i});
@@ -316,11 +330,13 @@ struct WaveletMatrix{
     /// @param idx
     /// @return
     inline INTEGER access(uint idx){
+#ifdef DEBUG_a1073741824
         if (idx >= max_size){
             cerr<<"Index Out of Bounds"<<endl;
             cerr<<"Index must be less than or equal "+to_string((int)max_size-1)<<endl;
             assert(false);
         }
+#endif
         INTEGER r = 0;
         for (int i = lbl-1; i >= 0; i--){
             if (M[i][idx]){
@@ -344,11 +360,13 @@ struct WaveletMatrix{
     /// @param val
     /// @return
     inline int rank(uint idx, const INTEGER val){
+#ifdef DEBUG_a1073741824
         if (idx > max_size){
             cerr<<"Index Out of Bounds"<<endl;
             cerr<<"Index must be less than or equal "+to_string((int)max_size)<<endl;
             assert(false);
         }
+#endif
         if (idx == 0){
             return 0;
         }
@@ -413,11 +431,13 @@ struct WaveletMatrix{
     /// @param r
     /// @param k 0-indexed
     inline INTEGER range_kth_min(uint l, uint r, uint k){
+#ifdef DEBUG_a1073741824
         if (l >= r || k >= r-l || r > max_size){
             cerr<<"Invalid Range"<<endl;
             cerr<<"l,r,k = "+to_string(l)+", "+to_string(r)+", "+to_string(k)<<endl;
             assert(false);
         }
+#endif
         INTEGER ret_val = 0;
         r--;
         for (int i = lbl-1; i >= 0; i--){
@@ -443,11 +463,13 @@ struct WaveletMatrix{
     /// @param r
     /// @param k 0-indexed
     inline INTEGER range_kth_max(uint l, uint r, uint k){
+#ifdef DEBUG_a1073741824
         if (l >= r || k >= r-l || r > max_size){
             cerr<<"Invalid Range"<<endl;
             cerr<<"l,r,k = "+to_string(l)+", "+to_string(r)+", "+to_string(k)<<endl;
             assert(false);
         }
+#endif
         return range_kth_min(l, r, r-l-1-k);
     }
 
@@ -459,11 +481,13 @@ struct WaveletMatrix{
         if (l >= r){
             return 0;
         }
+#ifdef DEBUG_a1073741824
         if (r > max_size){
             cerr<<"Invalid Range"<<endl;
             cerr<<"l,r = "+to_string(l)+", "+to_string(r)<<endl;
             assert(false);
         }
+#endif
         r--;
         if (lbl < 64-__builtin_clzll(val+1)){
             return r-l;

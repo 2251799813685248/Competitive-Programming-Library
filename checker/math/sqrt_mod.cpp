@@ -1,5 +1,4 @@
 #include <iostream>
-#include <list.hpp>
 #include <string>
 #include <cmath>
 #include <unordered_set>
@@ -12,6 +11,7 @@
 #include <random>
 #include <bitset>
 #include <unistd.h>
+#include <list.hpp>
 
 
 using namespace std;

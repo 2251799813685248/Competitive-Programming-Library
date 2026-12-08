@@ -5,7 +5,10 @@
 #include <list.hpp>
 #include <array>
 #include <cassert>
+
 using namespace std;
+
+using ll = long long;
 
 
 /// @brief 固定長永続配列
@@ -25,10 +28,12 @@ struct PersistentArray{
     parrnode* root;//根のポインタ
 
     PersistentArray(const int &sz, const T &init_val){
+#ifdef DEBUG_a1073741824
         if (sz >= 134217728){
             cerr << "Too Large Size" << endl;
             assert(false);
         }
+#endif
         max_size = sz;
         depth = (33-__builtin_clz(sz-1))/2;
         root = new parrnode;
@@ -108,21 +113,27 @@ struct PersistentArray{
         const PersistentArray* pa;
         int idx;
         iterator(const PersistentArray* __pa, const int &__idx): pa(__pa), idx(__idx){
+#ifdef DEBUG_a1073741824
             if (idx < 0 || idx > pa->max_size){
                 cerr << "Index Out Of Bounds(iterator access)" << endl;
                 assert(false);
             }
+#endif
         }
 
         T& operator*() const{
+#ifdef DEBUG_a1073741824
             if (idx < 0 || idx > pa->max_size){
                 cerr << "Index Out Of Bounds(iterator access)" << endl;
                 assert(false);
             }
+#endif
+#ifdef DEBUG_a1073741824
             if (idx == pa->max_size){
                 cerr << "Getting Element of end() iterator" << endl;
                 assert(false);
             }
+#endif
             return pa->get(idx);
         }
 
@@ -139,10 +150,12 @@ struct PersistentArray{
 
         iterator& operator++(){
             idx++;
+#ifdef DEBUG_a1073741824
             if (idx < 0 || idx > pa->max_size){
                 cerr << "Index Out Of Bounds(iterator access)" << endl;
                 assert(false);
             }
+#endif
             return *this;
         }
         iterator operator++(int){
@@ -153,9 +166,11 @@ struct PersistentArray{
 
         iterator& operator--(){
             idx--;
+#ifdef DEBUG_a1073741824
             if (idx < 0 || idx > pa->max_size){
                 cerr << "Index Out Of Bounds(iterator access)" << endl;
             }
+#endif
             return *this;
         }
         iterator operator--(int){
@@ -166,10 +181,12 @@ struct PersistentArray{
 
         iterator& operator+=(const int &amount){
             idx += amount;
+#ifdef DEBUG_a1073741824
             if (idx < 0 || idx > pa->max_size){
                 cerr << "Index Out Of Bounds(iterator access)" << endl;
                 assert(false);
             }
+#endif
             return *this;
         }
         iterator operator+(const int &amount) const{
@@ -180,10 +197,12 @@ struct PersistentArray{
 
         iterator& operator-=(const int &amount){
             idx -= amount;
+#ifdef DEBUG_a1073741824
             if (idx < 0 || idx > pa->max_size){
                 cerr << "Index Out Of Bounds(iterator access)" << endl;
                 assert(false);
             }
+#endif
             return *this;
         }
         iterator operator-(const int &amount) const{
@@ -210,11 +229,13 @@ struct PersistentArray{
     /// @attention 基本的には[]を使う
     /// @param idx
     /// @return value
-    T& get(const int idx) const{
+    const T& get(const int idx) const {
+#ifdef DEBUG_a1073741824
         if (idx >= max_size || idx < 0){
-            cerr << "Index Out of Bounds(index access)" << endl;
+            cerr << "IndexError: index out of range" << endl;
             assert(false);
         }
+#endif
         parrnode* tracking_node = root;
         int pos = (this->depth-1)<<1;
         while (pos >= 0){
@@ -227,10 +248,12 @@ struct PersistentArray{
     /// @param idx 
     /// @return `value&`
     T& getref(const int idx){
+#ifdef DEBUG_a1073741824
         if (idx >= max_size || idx < 0){
-            cerr << "Index Out of Bounds(index access)" << endl;
+            cerr << "IndexError: index out of range" << endl;
             assert(false);
         }
+#endif
         parrnode* tracking_node_1 = root;
         parrnode* tracking_node_2 = root;
         int pos = (this->depth-1)<<1;
@@ -245,13 +268,14 @@ struct PersistentArray{
         return tracking_node_2->value;
     }
     /// @brief indexを指定して要素を書き換える。
-    /// @attention 基本的には[]を使う
     /// @param idx 
     void write(const int idx, const T &value){
+#ifdef DEBUG_a1073741824
         if (idx >= max_size || idx < 0){
-            cerr << "Index Out of Bounds(index access)" << endl;
+            cerr << "Index Error: index out of range" << endl;
             assert(false);
         }
+#endif
         parrnode* tracking_node_1 = root;
         parrnode* tracking_node_2 = root;
         int pos = (this->depth-1)<<1;
@@ -264,7 +288,7 @@ struct PersistentArray{
         }
         tracking_node_2->value = value;
     }
-    size_t size(){
+    ll size(){
         return max_size;
     }
 };

@@ -29,17 +29,21 @@ public:
         A.push_front(val);
     }
     inline constexpr T pop() {
+#ifdef DEBUG_a1073741824
         if (A.empty()) {
             std::cerr << "IndexError: pop from empty list" << std::endl;
         }
+#endif
         auto temp = std::move(A.back());
         A.pop_back();
         return std::move(temp);
     }
     inline constexpr T popleft() {
+#ifdef DEBUG_a1073741824
         if (A.empty()) {
             std::cerr << "IndexError: pop from empty list" << std::endl;
         }
+#endif
         auto temp = std::move(A.front());
         A.pop_front();
         return std::move(temp);

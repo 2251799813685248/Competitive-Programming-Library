@@ -444,8 +444,8 @@ private:
     template<bool InverseButterfly, bool InverseRoots>
     void transform(fps<M>& F) const {
         if (F.empty()) return;
-        F.f.reserve(upperpow2(F.sz));
-        F.resize(upperpow2(F.sz));
+        F.f.reserve(bit_ceil<uint>(F.sz));
+        F.resize(bit_ceil<uint>(F.sz));
         const int n = F.size();
         assert(unsigned(n) <= (1u << log_max_length));
         auto* a = &F[0];
@@ -474,7 +474,7 @@ private:
     static int convolution_capacity(const fps<M>& a, const fps<M>& b) {
         if (a.empty() || b.empty() || std::min(a.size(),b.size()) <= 60) return 0;
         if (std::max(a.size(),b.size())/std::min(a.size(),b.size()) >= 16) return 0;
-        return upperpow2(a.size()+b.size()-1);
+        return bit_ceil<uint>(a.size()+b.size()-1);
     }
     fps<M> convolution_owned(fps<M> F1, fps<M> F2) const {
         int n = F1.size(), m = F2.size();
@@ -493,7 +493,7 @@ private:
             if (n < m) { std::swap(n,m); std::swap(F1,F2); }
             // Overlap-add: reuse the short operand's transform for each block
             // instead of padding it to the length of the entire long operand.
-            const int length = upperpow2(2*m-1), step = length-m+1;
+            const int length = bit_ceil<uint>(2*m-1), step = length-m+1;
             F2.f.reserve(length); F2.resize(length);
             inplaceDFT(F2);
             fps<M> block(length), ans(n+m-1);
@@ -509,7 +509,7 @@ private:
             }
             return ans;
         }
-        const int size = upperpow2(n+m-1);
+        const int size = bit_ceil<uint>(n+m-1);
         assert(unsigned(size) <= (1u << log_max_length));
         F1.f.reserve(size); F2.f.reserve(size);
         F1.resize(size); F2.resize(size);

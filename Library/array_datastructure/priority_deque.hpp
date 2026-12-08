@@ -74,12 +74,14 @@ struct priority_deque{
 	        }
         }
     }
+#ifdef DEBUG_a1073741824
     inline constexpr void assert_empty() const {
         if (A.empty()){
             cerr << "IndexError: operation on  an empty priority_deque" << endl;
             assert(false);
         }
     }
+#endif
     public:
     priority_deque(const list<T>& B){
         A = B;
@@ -110,7 +112,9 @@ struct priority_deque{
         }
     }
     T pop_min(){
+#ifdef DEBUG_a1073741824
         assert_empty();
+#endif
         if (A.size() == 1){T temp = std::move(A[0]); A.pop(); return temp;}
         T ret = std::move(A[1]);
         A[1] = A.back();
@@ -149,7 +153,9 @@ struct priority_deque{
         return std::move(ret);
     }
     T pop_max(){
+#ifdef DEBUG_a1073741824
         assert_empty();
+#endif
         T ret = std::move(A[0]);
         A[0] = A.back();
         A.pop();
@@ -194,8 +200,18 @@ struct priority_deque{
         }
         return std::move(ret);
     }
-    inline constexpr T get_min() const {assert_empty(); return A.size() > 1 ? A[1] : A[0];}
-    inline constexpr T get_max() const {assert_empty(); return A[0];}
+    inline constexpr T get_min() const {
+#ifdef DEBUG_a1073741824
+        assert_empty();
+#endif
+        return A.size() > 1 ? A[1] : A[0];
+    }
+    inline constexpr T get_max() const {
+#ifdef DEBUG_a1073741824
+        assert_empty();
+#endif
+        return A[0];
+    }
     inline constexpr bool empty() const {return A.empty();}
     inline constexpr ll size() const {return A.size();}
 

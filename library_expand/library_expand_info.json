@@ -14,6 +14,7 @@
         "SegTree_Lazy.hpp",
         "priority_deque.hpp",
         "matrix.hpp",
+        "matrix_modint.hpp",
         "quotients.hpp",
         "geomrtry_2d.hpp",
         "AVLset.hpp",

@@ -8,6 +8,7 @@
 #include <cassert>
 #include <modint.hpp>
 #include <prime_and_divisors.hpp>
+#include <matrix_modint.hpp>
 using namespace std;
 using ll = long long;
 
@@ -18,7 +19,7 @@ using ll = long long;
 /// @attention コンストラクタにHとWを渡すと、[0][0]~[H-1][W-1]までできる。
 /// @attention コンストラクタ1 matrix(N)...N次単位行列
 /// @attention コンストラクタ2 matrix(h,w,v)...全成分がvの行列
-/// @attention コンストラクタ3 matrix(vecvec)...2次元listで初期化
+/// @attention コンストラクタ3 matrix(list)...2次元listで初期化
 /// @tparam T 数を表す型
 template<typename T>
 class matrix{
@@ -93,60 +94,100 @@ class matrix{
     
 
     matrix& operator+=(const matrix &A){
+#ifdef DEBUG_a1073741824
         if (H != A.H  || W != A.W){
             cerr << "SizeError: addition of matrix" << endl;
             assert(false);
         }
-        for (int i = 0; i < H; i++){
-            for (int j = 0; j < W; j++){
-                M[i][j] += A.M[i][j];
+#endif
+        if constexpr (matrix_modint_detail::Modint<T>) {
+            matrix_modint_detail::elementwise<matrix_modint_detail::RowOp::add>(*this, A);
+        } else {
+            for (int i = 0; i < H; i++){
+                for (int j = 0; j < W; j++){
+                    M[i][j] += A.M[i][j];
+                }
             }
         }
         return *this;
     }
     matrix& operator-=(const matrix &A){
+#ifdef DEBUG_a1073741824
         if (H != A.H  || W != A.W){
             cerr << "SizeError: subtraction of matrix" << endl;
             assert(false);
         }
-        for (int i = 0; i < H; i++){
-            for (int j = 0; j < W; j++){
-                M[i][j] -= A.M[i][j];
+#endif
+        if constexpr (matrix_modint_detail::Modint<T>) {
+            matrix_modint_detail::elementwise<matrix_modint_detail::RowOp::subtract>(*this, A);
+        } else {
+            for (int i = 0; i < H; i++){
+                for (int j = 0; j < W; j++){
+                    M[i][j] -= A.M[i][j];
+                }
             }
         }
         return *this;
     }
     matrix& operator*=(const matrix &A){
-        if (W != A.H){
-            cerr << "SizeError: multiplication of matrix" << endl;
-            assert(false);
-        }
-        matrix ans(H,A.W,0);
-        for (int i = 0; i < H; i++){
-            for (int k = 0; k < W; k++){
-                T constval = M[i][k];
-                for (int j = 0; j < A.W; j++){
-                    ans.M[i][j] += constval*A.M[k][j];
+        if constexpr (matrix_modint_detail::Modint<T>) {
+            return *this = matrix_modint_detail::multiply(*this, A);
+        } else {
+#ifdef DEBUG_a1073741824
+            if (W != A.H){
+                cerr << "SizeError: multiplication of matrix" << endl;
+                assert(false);
+            }
+#endif
+            matrix ans(H,A.W,0);
+            for (int i = 0; i < H; i++){
+                for (int k = 0; k < W; k++){
+                    T constval = M[i][k];
+                    for (int j = 0; j < A.W; j++){
+                        ans.M[i][j] += constval*A.M[k][j];
+                    }
                 }
             }
+            W = A.W;
+            M = ans.M;
+            return *this;
         }
-        W = A.W;
-        M = ans.M;
-        return *this;
     }
     matrix& operator*=(const T c){
-        for (int i = 0; i < H; i++){
-            for (int j = 0; j < W; j++){
-                M[i][j] *= c;
+        if constexpr (matrix_modint_detail::Modint<T>) {
+            matrix_modint_detail::elementwise<matrix_modint_detail::RowOp::scale>(*this, *this, c);
+        } else {
+            for (int i = 0; i < H; i++){
+                for (int j = 0; j < W; j++){
+                    M[i][j] *= c;
+                }
             }
         }
         return *this;
     }
     
-    friend matrix operator+(const matrix& lhs, const matrix& rhs) {return matrix(lhs) += rhs;}
-    friend matrix operator-(const matrix& lhs, const matrix& rhs) {return matrix(lhs) -= rhs;}
-    friend matrix operator*(const matrix& lhs, const matrix& rhs) {return matrix(lhs) *= rhs;}
-    friend matrix operator*(const matrix& lhs, const T& rhs) {return matrix(lhs) *= rhs;}
+    friend matrix operator+(const matrix& lhs, const matrix& rhs) {
+        matrix result(lhs);
+        result += rhs;
+        return result;
+    }
+    friend matrix operator-(const matrix& lhs, const matrix& rhs) {
+        matrix result(lhs);
+        result -= rhs;
+        return result;
+    }
+    friend matrix operator*(const matrix& lhs, const matrix& rhs) {
+        if constexpr (matrix_modint_detail::Modint<T>) {
+            return matrix_modint_detail::multiply(lhs, rhs);
+        } else {
+            return matrix(lhs) *= rhs;
+        }
+    }
+    friend matrix operator*(const matrix& lhs, const T& rhs) {
+        matrix result(lhs);
+        result *= rhs;
+        return result;
+    }
     
     friend bool operator==(const matrix& lhs, const matrix& rhs) {return lhs.M == rhs.M;}
     friend bool operator!=(const matrix& lhs, const matrix& rhs) {return lhs.M != rhs.M;}
@@ -157,8 +198,14 @@ class matrix{
     /// @param i 
     /// @param c 
     inline constexpr void row_transformation_division(int i, T c){
-        for (int j = 0; j < W; j++){
-            M[i][j] /= c;
+        if constexpr (matrix_modint_detail::Modint<T>) {
+            if (W == 0) return;
+            T* row = M[i].data();
+            matrix_modint_detail::scale_row<matrix_modint_detail::RowOp::scale>(row, row, W, c.inv());
+        } else {
+            for (int j = 0; j < W; j++){
+                M[i][j] /= c;
+            }
         }
     }
     /// @brief i行目のc倍を、j行目から減算
@@ -166,8 +213,13 @@ class matrix{
     /// @param j 
     /// @param c 
     inline constexpr void row_transformation_sub_row(int i, T c, int j){
-        for (int k = 0; k < W; k++){
-            M[j][k] -= M[i][k]*c;
+        if constexpr (matrix_modint_detail::Modint<T>) {
+            matrix_modint_detail::scale_row<matrix_modint_detail::RowOp::subtract_scaled>(
+                M[j].data(), M[i].data(), W, c);
+        } else {
+            for (int k = 0; k < W; k++){
+                M[j][k] -= M[i][k]*c;
+            }
         }
     }
 
@@ -216,8 +268,8 @@ class matrix{
     /// @param c1 
     /// @param c2 
     /// @return 和
-    T rectangle_sum(int r1, int c1, int r2, int c2){
-        if (r1 > r2 || c1 > c2){return 0;}
+    T rectangle_sum(int r1, int r2, int c1, int c2){
+        if (r1 >= r2 || c1 >= c2){return 0;}
         return sum_from_origin(r2-1, c2-1) - sum_from_origin(r2-1, c1-1) - sum_from_origin(r1-1, c2-1) + sum_from_origin(r1-1, c1-1);
     }
 };
@@ -227,9 +279,11 @@ class matrix{
 /// @brief M^Nを返す。
 template<typename matrixT>
 matrixT matrixpow(matrixT M, ull N){
-    matrixT R(M.H);
-    if (N){
-        while (N){
+    if constexpr (matrix_modint_detail::is_modint_matrix<matrixT>) {
+        return matrix_modint_detail::power(std::move(M), N);
+    } else {
+        matrixT R(M.H);
+        while (N) {
             if (N%2){
                 R *= M;
             }
@@ -238,44 +292,48 @@ matrixT matrixpow(matrixT M, ull N){
         }
         return R;
     }
-    else{
-        return R;
-    }
 }
 /// @brief 与えられた行列を行簡約化する
 template<typename matrixT>
 matrixT row_simplification(matrixT M){
-    int non_zero_column = 0;
-    for (int i = 0; i < M.H; i++){
-        bool finished = false;
-        while (!finished){
-            if (non_zero_column == M.W){
-                return M;
-            }
-            for (int k = i; k < M.H; k++){
-                if (M[k][non_zero_column] != 0){
-                    swap(M[i],M[k]);
-                    M.row_transformation_division(i, M[i][non_zero_column]);
-                    for (int l = 0; l < M.H; l++){
+    int H = M.H;
+    int W = M.W;
+    for (int i = 0, non_zero_col = 0; i < H && non_zero_col < W;){
+        bool pivot_found = false;
+        for (int j = i; j < H; j++){
+            if (M[j][non_zero_col] != 0){
+                if constexpr (matrix_modint_detail::is_modint_matrix<matrixT>) {
+                    matrix_modint_detail::reduce_pivot(M, i, j, non_zero_col);
+                } else {
+                    for (int k = non_zero_col; k < W; k++){swap(M[i][k], M[j][k]);}
+                    typename matrixT::value_type inv = 1/M[i][non_zero_col];
+                    for (int k = non_zero_col; k < W; k++){M[i][k] *= inv;}
+                    for (int l = 0; l < H; l++){
                         if (l == i){continue;}
-                        M.row_transformation_sub_row(i, M[l][non_zero_column], l);
+                        typename matrixT::value_type m = -M[l][non_zero_col];
+                        for (int k = non_zero_col; k < W; k++){
+                            M[l][k] += m*M[i][k];
+                        }
                     }
-                    finished = true;
-                    break;
                 }
+                pivot_found = true;
+                break;
             }
-            non_zero_column++;
         }
+        non_zero_col++;
+        if (pivot_found){i++;}
     }
-    return M;
+    return std::move(M);
 }
 /// @brief 正方行列の逆行列を求める。第一引数がfalseなら正則行列でない。
 template<typename matrixT>
 pair<bool, matrixT> inverse_matrix(matrixT M){
+#ifdef DEBUG_a1073741824
     if (M.H != M.W){
         cerr << "SizeError: not a square matrix" << endl;
         assert(false);
     }
+#endif
     for (int i = 0; i < M.H; i++){
         for (int j = 0; j < M.W; j++){
             M[i].append(0);
@@ -352,14 +410,26 @@ list<list<typename matrixT::value_type>> solve_linear_equations(const matrixT &A
 
 /// @brief 素数mod限定の行列式
 template<typename matrixT> constexpr matrixT::value_type det_mod_P(matrixT A){
+#ifdef DEBUG_a1073741824
     if (A.H != A.W){
         cerr << "SizeError: not a square matrix" << endl;
         assert(false);
     }
-    if (!MillerRabin<ull>(matrixT::value_type::mod_value)){
+#endif
+#ifdef DEBUG_a1073741824
+    using value_type = typename matrixT::value_type;
+    const ull mod = [] {
+        if constexpr (matrix_modint_detail::Modint<value_type>) {
+            return matrix_modint_detail::modulus<value_type>::get();
+        } else {
+            return value_type::mod_value;
+        }
+    }();
+    if (!MillerRabin<ull>(mod)){
         cerr << "MOD is not a prime number" << endl;
         assert(false);
     }
+#endif
     int non_zero_column = 0;
     int swapcnt = 0;
     typename matrixT::value_type det = 1;
