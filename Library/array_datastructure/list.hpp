@@ -1,13 +1,13 @@
 #ifndef LIST__HPP_
 #define LIST__HPP_
 
-#define DEBUG_a1073741824
-
 #include <algorithm>
 #include <iostream>
 #include <cassert>
+#include <cstring>
 #include <functional>
 #include <iterator>
+#include <type_traits>
 #include <utility>
 #include <fastio.hpp>
 using uint = unsigned int;
@@ -172,6 +172,12 @@ class list{
             return idx - other.idx;
         }
 
+        inline constexpr int index() const {
+#ifdef DEBUG_a1073741824
+            if (idx < 0 || idx > listptr->sz_){log_error("IteratorIndexError: index out of range(out of end). current size:", listptr->sz_, " target index:", idx);}
+#endif
+            return idx;
+        }
         
         inline constexpr int check_idx() const {
 #ifdef DEBUG_a1073741824
@@ -281,8 +287,7 @@ class list{
             sz_++;
         }
         else{
-            if (max_sz_ < 2){max_sz_ = 2;}
-            else{max_sz_ += max_sz_>>1;}
+            max_sz_ = next_capacity();
             T* B = static_cast<T*>(::operator new(sizeof(T)*max_sz_));
             new(&B[sz_]) T(std::forward<constructor_args>(args)...);
             for (int i = 0; i < sz_; i++){new(&B[i]) T(std::move(A[i]));}
@@ -350,7 +355,34 @@ class list{
     }
     /// @brief 指定された位置の直前に挿入し、その位置を返す。
     inline constexpr iterator insert(iterator pos, const T& val){
-        int idx = pos.check_idx_tolerate_end();
+        const int idx = pos.check_idx_tolerate_end();
+        if (idx == sz_){
+            append(val);
+            return pos;
+        }
+        if constexpr (std::is_trivially_copyable_v<T> &&
+                      std::is_trivially_copy_constructible_v<T> &&
+                      std::is_trivially_copy_assignable_v<T>){
+            if (!std::is_constant_evaluated()){
+                if (sz_ < max_sz_){
+                    // val may refer to an element that the shift overwrites.
+                    const T value(val);
+                    std::memmove(A+idx+1, A+idx, sizeof(T)*(sz_-idx));
+                    A[idx] = value;
+                }else{
+                    const int capacity = next_capacity();
+                    T* replacement = static_cast<T*>(::operator new(sizeof(T)*capacity));
+                    std::memcpy(replacement, A, sizeof(T)*idx);
+                    new(replacement+idx) T(val);
+                    std::memcpy(replacement+idx+1, A+idx, sizeof(T)*(sz_-idx));
+                    ::operator delete(A);
+                    A = replacement;
+                    max_sz_ = capacity;
+                }
+                ++sz_;
+                return pos;
+            }
+        }
         append(val);
         for (int i = idx; i < sz_-1; i++){swap(A[i], A[sz_-1]);}
         return pos;
@@ -455,8 +487,8 @@ class list{
             return std::move(B);
         }
     }
-    inline constexpr T* data() {return empty() ? nullptr : &A[0];}
-    inline constexpr const T* data() const {return empty() ? nullptr : &A[0];}
+    inline constexpr T* data() {return A;}
+    inline constexpr const T* data() const {return A;}
     inline constexpr T sum() const requires has_plus_operator<T> && has_identity<T>{
         auto res = T();
         for (int i = 0; i < sz_; i++){
@@ -532,8 +564,14 @@ class list{
     inline constexpr ll size() const {return sz_;}
     inline constexpr ll maxsize() const {return max_sz_;}
     inline constexpr bool empty() const {return sz_ == 0;}
+    inline constexpr void changesize(int new_size){sz_ = new_size;}
+    inline constexpr void changemaxsize(int new_size){max_sz_ = new_size;}
 
     private:
+
+    inline constexpr int next_capacity() const {
+        return max_sz_ < 2 ? 2 : max_sz_+(max_sz_>>1);
+    }
 
 #ifdef DEBUG_a1073741824
     inline constexpr void check_index(int idx) const {
