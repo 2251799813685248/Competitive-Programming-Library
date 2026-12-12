@@ -406,12 +406,8 @@ class list{
         sz_ += endidx-startidx;
     }
     inline constexpr iterator erase(iterator pos){
-        int idx = pos.check_idx();
-        for (int i = idx; i < sz_-1; i++){
-            swap(A[i], A[i+1]);
-        }
-        A[sz_-1].~T();
-        sz_ -= 1;
+        const int idx = pos.check_idx();
+        erase_at(idx, idx+1);
         return pos;
     }
     inline constexpr iterator erase(iterator start, iterator end){
@@ -419,15 +415,7 @@ class list{
 #ifdef DEBUG_a1073741824
         if (startidx > endidx){log_error("IndexError: invalid interval: [start, end) = [", startidx, ",",  endidx, ")");}
 #endif
-        if (startidx < endidx){
-            for (int i = endidx; i < sz_; i++){
-                swap(A[i+startidx-endidx], A[i]);
-            }
-        }
-        for (int i = sz_+startidx-endidx; i < sz_; i++){
-            A[i].~T();
-        }
-        sz_ -= endidx-startidx;
+        erase_at(startidx, endidx);
         return end;
     }
     inline constexpr void clear(){
@@ -568,6 +556,21 @@ class list{
     inline constexpr void changemaxsize(int new_size){max_sz_ = new_size;}
 
     private:
+
+    inline constexpr void erase_at(int first, int last){
+        if (first == last){return;}
+        const int count = last-first;
+        if constexpr (std::is_trivially_copyable_v<T> && std::is_trivially_copy_assignable_v<T>){
+            if (!std::is_constant_evaluated()){
+                if (last < sz_){std::memmove(A+first, A+last, sizeof(T)*(sz_-last));}
+                sz_ -= count;
+                return;
+            }
+        }
+        for (int i = last; i < sz_; ++i){swap(A[i-count], A[i]);}
+        for (int i = sz_-count; i < sz_; ++i){A[i].~T();}
+        sz_ -= count;
+    }
 
     inline constexpr int next_capacity() const {
         return max_sz_ < 2 ? 2 : max_sz_+(max_sz_>>1);

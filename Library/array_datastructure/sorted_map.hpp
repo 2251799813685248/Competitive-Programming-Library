@@ -7,7 +7,7 @@
 using ll = long long;
 using namespace std;
 
-template<typename T, typename U>
+template<typename T, typename U, int B = 256>
 class sorted_map{
 private:
     struct key_value_type{
@@ -196,7 +196,7 @@ public:
         auto [id,idx] = lower_bound_internal(key);
         if (id < bucketsz_ && A[id][idx] == key){
             A[id].erase(A[id].begin()+idx);
-            if (A[id].empty()){erase_internal(id);}
+            if (A[id].empty()){erase_buckets(id, id+1);}
             sz_--;
         }
     }
@@ -208,7 +208,7 @@ public:
         }
 #endif
         A[id].erase(A[id].begin()+idx);
-        if (A[id].empty()){erase_internal(id);}
+        if (A[id].empty()){erase_buckets(id, id+1);}
         sz_--;
     }
     inline constexpr void range_erase(const iterator& start, const iterator& goal){
@@ -225,7 +225,7 @@ public:
         if (sid == gid){A[sid].erase(A[sid].begin()+sidx, A[sid].begin()+gidx); sz_ -= erased; return;}
         A[sid].erase(A[sid].begin()+sidx,A[sid].end());
         if (gidx != 0){A[gid].erase(A[gid].begin(),A[gid].begin()+gidx);}
-        range_erase_internal(sidx == 0 ? sid : sid+1, gid);
+        erase_buckets(sidx == 0 ? sid : sid+1, gid);
         sz_ -= erased;
     }
     inline constexpr iterator get_kth(int k){
@@ -263,7 +263,7 @@ public:
         }
         A[id].insert(A[id].begin()+idx, kv);
         ++sz_;
-        return iterator(this, id, idx);
+        return std::move(iterator(this, id, idx));
     }
     inline constexpr array<int,2> lower_bound_internal(const T& key){
         array<int,2> res{0,0};
@@ -309,8 +309,7 @@ public:
         new(&A[idx]) bucket_type(std::move(bucket));
         ++bucketsz_;
     }
-    inline constexpr void erase_internal(int idx){range_erase_internal(idx, idx+1);}
-    inline constexpr void range_erase_internal(int l, int r){
+    inline constexpr void erase_buckets(int l, int r){
         if (l >= r){return;}
         for (int i = l; i < r; ++i){A[i].~bucket_type();}
         for (int i = r; i < bucketsz_; ++i){
@@ -333,7 +332,6 @@ public:
         A[id].erase(A[id].begin()+B, A[id].end());
     }
 
-    static constexpr int B = 256;
     bucket_type* A;
     int sz_;
     int bucketsz_;

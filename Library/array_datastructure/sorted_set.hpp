@@ -3,17 +3,24 @@
 
 #include <list.hpp>
 #include <algorithm>
+#include <array>
+#include <cstring>
+#include <type_traits>
+#include <utility>
 
 using ll = long long;
 using namespace std;
 
-template<typename T, bool allow_multiple_equivalent_key = false>
+template<typename T, bool allow_multiple_equivalent_key = false, int B = 768>
 class sorted_set{
+    static_assert(B > 0);
+    using bucket_type = list<T>;
+
 public:
     inline constexpr sorted_set(): sz_(0), bucketsz_(0), max_bucketsz_(0), A(nullptr){}
     inline constexpr ~sorted_set(){
         for (int i = 0; i < bucketsz_; i++){
-            A[i].~list<T>();
+            A[i].~bucket_type();
         }
         ::operator delete(A);
     }
@@ -179,18 +186,35 @@ public:
     inline constexpr iterator add(const T& key){
         auto [id,idx] = lower_bound_internal(key);
         if constexpr (!allow_multiple_equivalent_key){if (id < bucketsz_ && A[id][idx] == key){return iterator(this,id,idx);}}
-        if (id == bucketsz_){if (id == 0){append_internal();}else{id--;idx=A[id].size();}}
-        A[id].insert(A[id].begin()+idx, key);
-        split_bucket(id);
-        sz_++;
-        return iterator(this,id,idx);
+        if (id == bucketsz_){
+            if (id == 0){
+                bucket_type first;
+                first.append(key);
+                insert_bucket(0, std::move(first));
+                ++sz_;
+                return begin();
+            }
+            --id;
+            idx = A[id].size();
+        }
+        if (A[id].size() == 2LL*B){
+            // key may refer to an element in the bucket being split.
+            const T value(key);
+            split_bucket(id);
+            if (idx > B){
+                ++id;
+                idx -= B;
+            }
+            return insert_at(id, idx, value);
+        }
+        return insert_at(id, idx, key);
     }
     inline constexpr void discard(const T& key){
         auto [id,idx] = lower_bound_internal(key);
         if (id < bucketsz_ && A[id][idx] == key){
             A[id].erase(A[id].begin()+idx);
-            if (A[id].empty()){erase_internal(id);}
-            sz_--;
+            if (A[id].empty()){erase_buckets(id, id+1);}
+            --sz_;
         }
     }
     inline constexpr void discard(const iterator& itr){
@@ -201,8 +225,8 @@ public:
         }
 #endif
         A[id].erase(A[id].begin()+idx);
-        if (A[id].empty()){erase_internal(id);}
-        sz_--;
+        if (A[id].empty()){erase_buckets(id, id+1);}
+        --sz_;
     }
     inline constexpr void range_erase(const iterator& start, const iterator& goal){
         if (start == goal){return;}
@@ -214,10 +238,21 @@ public:
         }
         auto [sid,sidx] = start.bucketindex();
         auto [gid,gidx] = goal.bucketindex();
-        if (sid == gid){A[sid].erase(A[sid].begin()+sidx, A[sid].begin()+gidx); return;}
-        A[sid].erase(A[sid].begin()+sidx,A[sid].end());
-        A[gid].erase(A[gid].begin(),A[gid].begin()+gidx);
-        range_erase_internal(sidx == 0 ? sid : sid+1, gid);
+        if (sid == gid){
+            A[sid].erase(A[sid].begin()+sidx, A[sid].begin()+gidx);
+            sz_ -= gidx-sidx;
+            return;
+        }
+        if (sidx != 0){
+            const int count = A[sid].size()-sidx;
+            A[sid].erase(A[sid].begin()+sidx, A[sid].end());
+            sz_ -= count;
+        }
+        if (gidx != 0){
+            A[gid].erase(A[gid].begin(), A[gid].begin()+gidx);
+            sz_ -= gidx;
+        }
+        erase_buckets(sidx == 0 ? sid : sid+1, gid);
     }
     inline constexpr iterator get_kth(int k){
 #ifdef DEBUG_a1073741824
@@ -233,14 +268,20 @@ public:
 
     private:
 
+    inline constexpr iterator insert_at(int id, int idx, const T& key){
+        A[id].insert(A[id].begin()+idx, key);
+        ++sz_;
+        return iterator(this,id,idx);
+    }
     inline constexpr array<int,2> lower_bound_internal(const T& key){
         array<int,2> res{0,0};
         if (bucketsz_ == 0 || A[bucketsz_-1].back() < key){res[0] = bucketsz_; res[1] = 0; return res;}
         int ok = bucketsz_-1, ng = -1;
         while (ok-ng>1){int mid = (ok+ng+1)/2; if (A[mid].back() >= key){ok = mid;}else{ng = mid;}}
         res[0] = ok;
+        const auto* keys = A[res[0]].data();
         ok = A[res[0]].size()-1; ng = -1;
-        while (ok-ng>1){int mid = (ok+ng+1)/2; if (A[res[0]][mid] >= key){ok = mid;}else{ng = mid;}}
+        while (ok-ng>1){int mid = (ok+ng+1)/2; if (keys[mid] >= key){ok = mid;}else{ng = mid;}}
         res[1] = ok;
         return std::move(res);
     }
@@ -250,28 +291,57 @@ public:
         int ok = bucketsz_-1, ng = -1;
         while (ok-ng>1){int mid = (ok+ng+1)/2; if (A[mid].back() > key){ok = mid;}else{ng = mid;}}
         res[0] = ok;
+        const auto* keys = A[res[0]].data();
         ok = A[res[0]].size()-1; ng = -1;
-        while (ok-ng>1){int mid = (ok+ng+1)/2; if (A[res[0]][mid] > key){ok = mid;}else{ng = mid;}}
+        while (ok-ng>1){int mid = (ok+ng+1)/2; if (keys[mid] > key){ok = mid;}else{ng = mid;}}
         res[1] = ok;
         return std::move(res);
     }
-    inline constexpr void extend_to_internal(int new_sz){list<T>* C = static_cast<list<T>*>(::operator new(sizeof(list<T>)*new_sz)); memcpy(static_cast<void*>(C), A, sizeof(list<T>)*bucketsz_); max_bucketsz_ = new_sz; ::operator delete(A); A = C;}
-    inline constexpr void append_internal(){if (bucketsz_ < max_bucketsz_){new(&A[bucketsz_]) list<T>(); bucketsz_++; return;} extend_to_internal(max_bucketsz_ <= 1 ? 2 : max_bucketsz_+(max_bucketsz_>>1)); new(&A[bucketsz_]) list<T>();bucketsz_++;}
-    inline constexpr void insert_internal(int idx){if (bucketsz_ == max_bucketsz_){extend_to_internal(max_bucketsz_ <= 1 ? 2 : max_bucketsz_+(max_bucketsz_>>1));} memmove(static_cast<void*>(A+idx+1), A+idx, sizeof(list<T>)*(bucketsz_-idx)); new(A+idx) list<T>(); bucketsz_++;}
-    inline constexpr void erase_internal(int idx){A[idx].~list<T>(); if (idx < bucketsz_-1){memmove(static_cast<void*>(A+idx),A+idx+1, sizeof(list<T>)*(bucketsz_-idx-1));} bucketsz_--;}
-    inline constexpr void range_erase_internal(int l, int r){if (l >= r){return;} for (int i = l; i < r; i++){A[i].~list<T>();} if (r < bucketsz_){memmove(A+l, A+r, sizeof(list<T>)*(bucketsz_-r));} bucketsz_ -= r-l;}
-    inline constexpr bool split_bucket(int bucketid){
-        if (A[bucketid].size() <= 2*B){return false;}
-        insert_internal(bucketid+1);
-        A[bucketid+1].reserve(B*11/10);
-        memcpy(static_cast<void*>(A[bucketid+1].data()), A[bucketid].data()+B+1, sizeof(T)*B);
-        A[bucketid].changesize(B+1);
-        A[bucketid+1].changesize(B);
-        return true;
+    inline constexpr void extend_to_internal(int new_sz){
+        auto* replacement = static_cast<bucket_type*>(::operator new(sizeof(bucket_type)*new_sz));
+        for (int i = 0; i < bucketsz_; ++i){
+            new(&replacement[i]) bucket_type(std::move(A[i]));
+            A[i].~bucket_type();
+        }
+        ::operator delete(A);
+        A = replacement;
+        max_bucketsz_ = new_sz;
+    }
+    inline constexpr void insert_bucket(int idx, bucket_type&& bucket){
+        if (bucketsz_ == max_bucketsz_){
+            extend_to_internal(max_bucketsz_ <= 1 ? 2 : max_bucketsz_+(max_bucketsz_>>1));
+        }
+        for (int i = bucketsz_; i > idx; --i){
+            new(&A[i]) bucket_type(std::move(A[i-1]));
+            A[i-1].~bucket_type();
+        }
+        new(&A[idx]) bucket_type(std::move(bucket));
+        ++bucketsz_;
+    }
+    inline constexpr void erase_buckets(int l, int r){
+        if (l >= r){return;}
+        for (int i = l; i < r; ++i){A[i].~bucket_type();}
+        for (int i = r; i < bucketsz_; ++i){
+            new(&A[i-r+l]) bucket_type(std::move(A[i]));
+            A[i].~bucket_type();
+        }
+        bucketsz_ -= r-l;
+    }
+    inline constexpr void split_bucket(int id){
+        bucket_type right;
+        right.reserve(B+B/10);
+        const auto* middle = A[id].data()+B;
+        if constexpr (std::is_trivially_copyable_v<T> && std::is_trivially_copy_constructible_v<T>){
+            std::memcpy(right.data(), middle, sizeof(T)*B);
+            right.changesize(B);
+        }else{
+            for (int i = 0; i < B; ++i){right.append(middle[i]);}
+        }
+        insert_bucket(id+1, std::move(right));
+        A[id].erase(A[id].begin()+B, A[id].end());
     }
 
-    static constexpr int B = 768;
-    list<T>* A;
+    bucket_type* A;
     int sz_;
     int bucketsz_;
     int max_bucketsz_;
