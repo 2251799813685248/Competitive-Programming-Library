@@ -6,6 +6,22 @@ using namespace std;
 using ll = long long;
 
 
+template<typename T>
+inline constexpr void radix_sort(T* A, int N){
+
+}
+
+template<typename T>
+inline constexpr void sort(T* ptr, int N){
+    if constexpr (is_integral<T>() || is_same_v<T, __int128_t>
+    #ifdef BOOST_VERSION
+    || is_same_v<T, boost::multiprecision::cpp_int>
+    #endif
+    ){
+        radix_sort(ptr, N);
+    }
+    // std::sort(ptr, ptr+N);
+}
 
 template<typename container>
 container::value_type sum(const container& A){

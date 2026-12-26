@@ -9,7 +9,6 @@
 #include <cstdio>
 #include <cstring>
 #include <iterator>
-#include <stdexcept>
 #include <string>
 #include <string_view>
 #include <tuple>
@@ -296,7 +295,7 @@ class BasicOutput {
             std::memcpy(p,detail::digit_pairs.data()+2*static_cast<unsigned>(value),2);
         }
         if (negative) *--p = '-';
-        if constexpr (BufferSize >= sizeof(digits)) {
+        if constexpr ((int)BufferSize >= sizeof(digits)) {
             if (!good_ || (BufferSize-size_ < sizeof(digits) && !drain())) return false;
             auto count = static_cast<std::size_t>(end-p);
             char* dest = buffer_+size_;

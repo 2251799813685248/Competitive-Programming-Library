@@ -16,7 +16,7 @@ template<typename T> inline constexpr pair<ll, list<int>> inversions(const list<
         C[i] = lower_bound(vall(B), A[i]) - B.begin();
     }
     ll inv = 0;
-    SegTree<int> ST(A.size(), 0, 0, [](int a, int b){return a+b;});
+    SegTree<int, 0, [](int a, int b){return a+b;}> ST(A.size(), 0);
     for (int i = A.size()-1; i >= 0; i--){
         inv += ST.range_get(0, C[i]);
         ST.pointwise_update(C[i], ST.get(C[i])+1);

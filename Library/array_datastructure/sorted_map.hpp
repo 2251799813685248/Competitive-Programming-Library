@@ -16,7 +16,7 @@ private:
     };
     using bucket_type = list<key_value_type>;
 public:
-    sorted_map(): sz_(0), bucketsz_(0), max_bucketsz_(0), A(nullptr){}
+    sorted_map(): A(nullptr), sz_(0), bucketsz_(0), max_bucketsz_(0){}
     inline constexpr ~sorted_map(){
         for (int i = 0; i < bucketsz_; i++){
             A[i].~bucket_type();
@@ -175,8 +175,8 @@ public:
     inline constexpr iterator end(){return iterator(this,bucketsz_,0);}
     inline constexpr iterator end() const {return iterator(this,bucketsz_,0);}
 
-    inline constexpr iterator lower_bound(const T& key){auto [id,idx] = lower_bound_internal(key); return std::move(iterator(this,id,idx));}
-    inline constexpr iterator upper_bound(const T& key){auto [id,idx] = upper_bound_internal(key); return std::move(iterator(this,id,idx));}
+    inline constexpr iterator lower_bound(const T& key){auto [id,idx] = lower_bound_internal(key); return iterator(this,id,idx);}
+    inline constexpr iterator upper_bound(const T& key){auto [id,idx] = upper_bound_internal(key); return iterator(this,id,idx);}
 
     inline constexpr bool contains(const T& key){
         auto [id,idx] = lower_bound_internal(key);
@@ -232,9 +232,9 @@ public:
 #ifdef DEBUG_a1073741824
         if (k < 0 || k >= sz_){log_error("IndexError: index out of range. current size:", sz_, " target index:", k);}
 #endif
-        int bucketid = 0, l = k;
+        int bucketid = 0;
         while (k >= A[bucketid].size()){k -= A[bucketid].size();bucketid++;}
-        return std::move(iterator(this,bucketid,k));
+        return iterator(this,bucketid,k);
     }
 
     inline constexpr ll size() const {return sz_;}
@@ -263,7 +263,7 @@ public:
         }
         A[id].insert(A[id].begin()+idx, kv);
         ++sz_;
-        return std::move(iterator(this, id, idx));
+        return iterator(this, id, idx);
     }
     inline constexpr array<int,2> lower_bound_internal(const T& key){
         array<int,2> res{0,0};
@@ -275,7 +275,7 @@ public:
         ok = A[res[0]].size()-1; ng = -1;
         while (ok-ng>1){int mid = (ok+ng+1)/2; if (entries[mid].key >= key){ok = mid;}else{ng = mid;}}
         res[1] = ok;
-        return std::move(res);
+        return res;
     }
     inline constexpr array<int,2> upper_bound_internal(const T& key){
         array<int,2> res{0,0};
@@ -286,7 +286,7 @@ public:
         ok = A[res[0]].size()-1; ng = -1;
         while (ok-ng>1){int mid = (ok+ng+1)/2; if (A[res[0]][mid].key > key){ok = mid;}else{ng = mid;}}
         res[1] = ok;
-        return std::move(res);
+        return res;
     }
     inline constexpr void extend_to_internal(int new_sz){
         auto* replacement = static_cast<bucket_type*>(::operator new(sizeof(bucket_type)*new_sz));

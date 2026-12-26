@@ -54,7 +54,7 @@ struct LazySegTree{
         if (N == 0){return;}
 
         //セグ木のサイズを決定
-        H = bit_width<uint>(max_capacity);
+        H = bit_width(bit_ceil<uint>(max_capacity))-1;
 
         //セグ木に実際に乗せるlistを構築
         tree_T = new T[1<<(H+1)];
@@ -87,7 +87,7 @@ struct LazySegTree{
         if (A.empty()){return;}
 
         //セグ木のサイズを決定
-        H = bit_width<uint>(max_capacity);
+        H = bit_width(bit_ceil<uint>(max_capacity))-1;
 
         //セグ木に実際に乗せるlistを構築
         tree_T = new T[1<<(H+1)];
@@ -113,10 +113,10 @@ struct LazySegTree{
     }
 
     inline constexpr int get_left(uint index_on_tree){
-        return (1<<(H-1-bit_width<uint>(index_on_tree)))*(index_on_tree-bit_floor<uint>(index_on_tree));
+        return (1<<(H+1-bit_width<uint>(index_on_tree)))*(index_on_tree-bit_floor<uint>(index_on_tree));
     }
     inline constexpr int get_right(uint index_on_tree){
-        return (1<<(H-1-bit_width<uint>(index_on_tree)))*(1+index_on_tree-bit_floor<uint>(index_on_tree));
+        return (1<<(H+1-bit_width<uint>(index_on_tree)))*(1+index_on_tree-bit_floor<uint>(index_on_tree));
     }
 
     /// @brief 遅延情報の伝播を行う
@@ -309,7 +309,7 @@ struct LazySegTree{
             propagate(((1<<H)+R)>>i);
         }
         while (true){
-            int cto = __builtin_ctz(~R);//cto...count trailing one
+            int cto = __builtin_ctz(~R);
             if (!G(op(current_result, tree_T[((1<<H)+R)>>cto]))){
                 if (get_left(((1<<H)+R)>>cto) == 0){
                     return -2147483648;
