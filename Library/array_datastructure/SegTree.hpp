@@ -149,6 +149,8 @@ struct SegTree{
         return tree[t+(1<<H)];
     }
 
+    T get_all(){if (max_capacity == 0){return e;} return tree[1];}
+
     /// @brief index tが指す要素をvalに置換する。
     /// @param t 置換対象のindex
     /// @param val 置換後の値

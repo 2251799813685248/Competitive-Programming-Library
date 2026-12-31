@@ -1,6 +1,7 @@
 #ifndef ROLLING_HASH_HPP_
 #define ROLLING_HASH_HPP_
 
+#include <fastio.hpp>
 #include <list.hpp>
 #include <array>
 #include <random>
@@ -21,27 +22,17 @@ struct rolling_hash{
         ret = (ret>>61)+(ret&2305843009213693951ull);
         return ret < 2305843009213693951ull ? ret : ret-2305843009213693951ull;
     }
-    inline ull modpow261(ull x, int n){
-        ull r = 1;
-        if (n){
-            while (n){
-                if (n&1){
-                    r = multiply_mod(r,x);
-                }
-                x = multiply_mod(x,x);
-                n >>= 1;
-            }
-            return r;
-        }
-        return 1;
-    }
     random_device rd;
     uniform_int_distribution<int> ui1;
     uniform_int_distribution<int> ui2;
     ull B = 0;
     ull Binv;
+    ull* powBull;
+    ull* powBinvull;
     /// @brief ローリングハッシュライブラリを初期化
-    rolling_hash(){
+    rolling_hash(ull MAX_LEN){
+        MAX_LEN = max(MAX_LEN, 1ull);
+        if (MAX_LEN > 2147483647){log_error("ValueError: Too large or negative size");}
         mt19937 gen(rd());
         ui1 = uniform_int_distribution<int>(134217728, 2147483647);
         ui2 = uniform_int_distribution<int>(1, 2147483647);
@@ -51,6 +42,14 @@ struct rolling_hash{
         }
         B %= 2305843009213693951ull;
         Binv = (2305843009213693951+(axby1<__int128_t>(B,2305843009213693951)[0])%2305843009213693951)%(__int128_t)2305843009213693951;
+        powBull = new ull[MAX_LEN];
+        powBinvull = new ull[MAX_LEN];
+        powBull[0] = 1;
+        powBinvull[0] = 1;
+        for (int i = 1; i < MAX_LEN; i++){
+            powBull[i] = multiply_mod(powBull[i-1],B);
+            powBinvull[i] = multiply_mod(powBinvull[i-1], Binv);
+        }
     }
     inline ull char_to_digit(char c){
         return (141*((3*c)^0b0101001101))^0b10010101110;
@@ -71,16 +70,16 @@ struct rolling_hash{
         }
         return r;
     }
-    /// @brief indexが`l`以上`r`以下の部分文字列のハッシュを生成する。
+    /// @brief indexが`l`以上`r`未満の部分文字列のハッシュを生成する。
     /// @param l 
     /// @param r 
-    /// @return `[l,r]`のハッシュ
+    /// @return `[l,r)`のハッシュ
     ull get_hash(const list<ull> &hs, int l, int r){
-        ull ret = 2305843009213693951ull + hs[r] - (l == 0 ? 0ull : hs[l-1]);
+        ull ret = 2305843009213693951ull + (r == 0 ? 0ull : hs[r-1]) - (l == 0 ? 0ull : hs[l-1]);
         if (ret >= 2305843009213693951ull){
             ret -= 2305843009213693951ull;
         }
-        ret = multiply_mod(ret, modpow261(Binv, l));
+        ret = multiply_mod(ret, powBinvull[l]);
         return ret;
     }
     /// @brief aのハッシュ、aの長さ、bのハッシュを用いてa+bのハッシュを生成する。
@@ -89,7 +88,7 @@ struct rolling_hash{
     /// @param b 
     /// @return 
     ull connect_hash(const ull a, const int len_a, const ull b){
-        ull ret = a+multiply_mod(b, modpow261(B,len_a));
+        ull ret = a+multiply_mod(b, powBull[len_a]);
         if (ret >= 2305843009213693951ull){
             ret -= 2305843009213693951ull;
         }

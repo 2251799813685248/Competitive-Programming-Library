@@ -4,6 +4,7 @@
 #include <list.hpp>
 #include <cassert>
 #include <modint.hpp>
+#include <prime_and_divisors.hpp>
 using uint = unsigned;
 using ull = unsigned long long;
 using ll = long long;
@@ -14,6 +15,7 @@ using namespace std;
 template<uint M>
 class mod_table{
     using mint = constant_modint<M>;
+    static_assert(MillerRabin<ull>(M));
     list<mint> invmodlist;
     list<mint> factorialmodlist;
     list<mint> factorialmodinvlist;
@@ -36,21 +38,24 @@ class mod_table{
             factorialmodlist[i] = factorialmodlist[i-1]*i;
         }
     }
-    inline constexpr mint inverse_mod(ll x) const {
-        assert(0 <= x and x <= N_MAX);
-        return invmodlist[x];
+    inline constexpr mint inv(ll x, mint default_value = 0) const {
+        assert(x != 0 && x <= N_MAX);
+        if (x < 0){return default_value;}
+        return static_cast<mint>(invmodlist[x]);
     }
-    inline constexpr mint factorialmod(ll x) const {
-        assert(0 <= x and x <= N_MAX);
-        return factorialmodlist[x];
+    inline constexpr mint fact(ll x, mint default_value = 0) const {
+        assert(x <= N_MAX);
+        if (x < 0){return default_value;}
+        return static_cast<mint>(factorialmodlist[x]);
     }
-    inline constexpr mint factorialmodinv(ll x) const {
-        assert(0 <= x and x <= N_MAX);
-        return factorialmodinvlist[x];
+    inline constexpr mint factinv(ll x, mint default_value = 0) const {
+        assert(x <= N_MAX);
+        if (x < 0){return default_value;}
+        return static_cast<mint>(factorialmodinvlist[x]);
     }
-    inline constexpr mint inverse_mod(mint x) const {return inverse_mod(x.val);}
-    inline constexpr mint factorialmod(mint x) const {return factorialmod(x.val);}
-    inline constexpr mint factorialmodinv(mint x) const {return factorialmodinv(x.val);}
+    inline constexpr mint inv(mint x, mint default_value = 0) const {return inv(x.val, default_value);}
+    inline constexpr mint fact(mint x, mint default_value = 0) const {return fact(x.val, default_value);}
+    inline constexpr mint factinv(mint x, mint default_value = 0) const {return factinv(x.val, default_value);}
 };
 
 #endif /* INV_TABLE_HPP_ */

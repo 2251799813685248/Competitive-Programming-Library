@@ -65,7 +65,7 @@ struct FormalPowerSeries{
         sz++;
         f.append(0);
         for (int i = sz-1; i > 0; i--){
-            f[i] = mtable.inverse_mod(i)*f[i-1];
+            f[i] = mtable.inv(i)*f[i-1];
         }
         f[0] = 0;
     }

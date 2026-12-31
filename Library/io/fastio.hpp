@@ -223,9 +223,10 @@ class BasicInput {
         }
     }
 public:
-    explicit BasicInput(std::FILE* file = stdin) : file_(file) {}
+    explicit BasicInput(FILE* file = stdin) : file_(file) {}
     BasicInput(const BasicInput&) = delete;
     BasicInput& operator=(const BasicInput&) = delete;
+    void set_file(FILE* file){file_ = file;}
 
     template<class... T> bool read(T&... values) {
         if (!good_) return false;
@@ -383,6 +384,7 @@ public:
     BasicOutput(const BasicOutput&) = delete;
     BasicOutput& operator=(const BasicOutput&) = delete;
     ~BasicOutput() { flush(); }
+    void set_file(FILE* file){file_ = file;}
 
     // write concatenates its arguments; print separates them with spaces and
     // appends a newline. Ranges and tuples use spaces between their elements.
@@ -410,41 +412,29 @@ public:
 } // namespace fastio
 
 #if defined(LOCAL_a1073741824) || defined(INTERACTIVE_a1073741824)
-using FastInput = fastio::BasicInput<1>;
+using Input = fastio::BasicInput<1>;
 #else
-using FastInput = fastio::BasicInput<1<<20>;
+using Input = fastio::BasicInput<1<<20>;
 #endif
-using FastOutput = fastio::BasicOutput<1<<20>;
-inline FastInput in;
-inline FastOutput out;
+using Output = fastio::BasicOutput<1<<20>;
 #define cin do_not_use_cin
+#define cout do_not_use_cout
 #ifdef DEBUG_a1073741824
 #ifndef ERR_LOG_a1073741824
 #define ERR_LOG_a1073741824
-inline FastOutput errlog(stderr);
+inline Output errlog(stderr);
 #endif
 #endif
 
 
-template<class... T> bool read(T&... values){return in.read(values...);}
-template<class... T> bool write(const T&... values){return out.write(values...);}
-template<class... T> bool print(const T&... values){return out.print(values...);}
-template<class... T> bool printd(const T&... values){
-#ifndef DEBUG_a1073741824 
-    return true;
-#else
-    return errlog.printflush(values...);
-#endif
-}
+
 template<class... T> void log_error(const T&... values){
-    #ifndef DEBUG_a1073741824 
+#ifndef DEBUG_a1073741824 
     return;
 #else
     errlog.printflush(values...);
     abort();
 #endif
 }
-template<class... T> bool printflush(const T&... values){ return out.print(values...) && out.flush();}
-inline bool flush(){return out.flush();}
 
 #endif /* FASTIO__HPP_ */

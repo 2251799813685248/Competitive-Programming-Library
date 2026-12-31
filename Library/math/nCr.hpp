@@ -10,6 +10,7 @@
 #include <math_functions.hpp>
 #include <prime_and_divisors.hpp>
 #include <CRT.hpp>
+#include <modint.hpp>
 using namespace std;
 using ll = long long;
 using ull = unsigned long long;
@@ -22,8 +23,9 @@ template<typename T> inline constexpr ll len(const T& A){return ssize(A);}
 
 //素数mod限定の階乗前計算による二項係数mod M  Mが実行時定数である必要がある。
 //前計算O(N) 取得O(1)
-template<ull M>
+template<uint M>
 struct factorialncr{
+    using mint = constant_modint<M>;
     list<uint> factorialmod;
     list<uint> factorialmodinv;
     uint N_MAX;
@@ -38,7 +40,7 @@ struct factorialncr{
             temp = (i*temp)%M;
             factorialmod[i] = temp;
         }
-        factorialmodinv[N_MAX] = inverse_mod((ll)factorialmod[N_MAX], M);
+        factorialmodinv[N_MAX] = inverse_mod<ll,ll>((ll)factorialmod[N_MAX], M);
         temp = factorialmodinv[N_MAX];
         for (ull i = N_MAX-1; i > 0; i--){
             temp = ((i+1)*temp)%M;
@@ -46,7 +48,7 @@ struct factorialncr{
         }
     }
 
-    ll nCr(ll n, ll r){
+    mint nCr(ll n, ll r){
         assert(n <= N_MAX);
         if (r < 0 || n < r){
             return 0;
@@ -61,8 +63,8 @@ struct factorialncr2{
     list<uint> factorialmod;
     list<uint> factorialmodinv;
     uint N_MAX;
-    ull M;
-    factorialncr2(const uint N_MAX__, const ull MOD){
+    uint M;
+    factorialncr2(const uint N_MAX__, const uint MOD){
         N_MAX = max(1u, N_MAX__);
         M = MOD;
         factorialmod = list<uint>(N_MAX+1);
@@ -74,7 +76,7 @@ struct factorialncr2{
             temp = (i*temp)%M;
             factorialmod[i] = temp;
         }
-        factorialmodinv[N_MAX] = inverse_mod((ll)factorialmod[N_MAX], M);
+        factorialmodinv[N_MAX] = inverse_mod<ll,ll>(factorialmod[N_MAX], M);
         temp = factorialmodinv[N_MAX];
         for (ull i = N_MAX-1; i > 0; i--){
             temp = ((i+1)*temp)%M;
@@ -151,14 +153,14 @@ struct factorialncr3{
             temp = (temp*except_M[i])%M;
             factorialmod[i] = temp;
         }
-        temp = inverse_mod(factorialmod[N_MAX], M);
+        temp = inverse_mod<ll,ll>(factorialmod[N_MAX], M);
         for (uint i = N_MAX; i > 0; i--){
             factorialmodinv[i] = temp;
             temp = (temp*except_M[i])%M;
         }
     }
     //計算量はO(log M)
-    inline ll nCr(ll n, ll r){
+    inline constexpr ll nCr(ll n, ll r){
         assert(n <= N_MAX);
         if (r < 0 || n < r){
             return 0;

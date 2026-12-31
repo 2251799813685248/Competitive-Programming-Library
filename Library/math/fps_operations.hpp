@@ -425,8 +425,7 @@ private:
 
     // Pointwise product with optional normalization, all operands in ordinary
     // representation. dst may alias either input.
-    void pointwise_product(fps<M>& dst, const fps<M>& lhs, const fps<M>& rhs,
-                           int n, mint<M> factor = 1) const {
+    void pointwise_product(fps<M>& dst, const fps<M>& lhs, const fps<M>& rhs, int n, mint<M> factor = 1) const {
         if (n == 0) return;
         auto* out = &dst[0];
         const auto* a = &lhs[0];
@@ -634,8 +633,8 @@ public:
         auto F2 = F;
         auto G2 = G;
 
-        reverse(vall(F.f));
-        reverse(vall(G.f));
+        F.f.reverse();
+        G.f.reverse();
         while (len(F.f) > n-m+1){
             F.f.pop();
             F.sz--;
@@ -734,7 +733,7 @@ public:
             }
         
             for (ull i = 2*d-1; i >= 1; i--){
-                epsilon[i] = epsilon[i-1]*mtable.inverse_mod(i)-(i < sz_f ? F[i] : mint<M>(0));
+                epsilon[i] = epsilon[i-1]*mtable.inv(i)-(i < sz_f ? F[i] : mint<M>(0));
             }
             epsilon[0] = 0;
             
@@ -781,7 +780,7 @@ public:
         for (int i = 0; i < degree; ++i) derivative[i] = F[i+1]*mint<M>(i+1);
         auto res = convolution(std::move(derivative),inv(F,n));
         res.resize(n);
-        for (int i = n-1; i >= 1; --i) res[i] = res[i-1]*mtable.inverse_mod(i);
+        for (int i = n-1; i >= 1; --i) res[i] = res[i-1]*mtable.inv(i);
         res[0] = 0;
         return res;
     }
@@ -855,13 +854,13 @@ public:
             fps<M> p = rec(rec, n/2, 2*k, nxt_Q);
             for (int j = 0; j < 2*k; j++) for (int i = n/2; i < n; i++) p[n * j + i].val = 0;
             
-            iz = mtable.inverse_mod(p.size()).val;
+            iz = mtable.inv(p.size()).val;
             for (uint i = 0; i < p.size(); i++) p[i].val = p[i].val*iz%M;
             inplaceIDFT_T(p);
             
             p.resize(4*n*k);
             for (int i = 2*n*k-1; i >= 0; i--){
-                const auto t = mtable.inverse_mod(2)*W[i]*p[i];
+                const auto t = mtable.inv(2)*W[i]*p[i];
                 p[2*i+1] = -t*Q[2*i];
                 p[2*i] = t*Q[2*i+1];
             }
@@ -887,13 +886,13 @@ public:
             auto c = f[0];
             f[0] = 0;
             fps<M> A = power_projection(f, wt, m, mtable);
-            for (int p = 0; p < m + 1; p++) A[p] *= mtable.factorialmodinv(p);
+            for (int p = 0; p < m + 1; p++) A[p] *= mtable.factinv(p);
             fps<M> B(m + 1);
             mint<M> pow = 1;
-            for (int q = 0; q < m + 1; q++) B[q] = pow * mtable.factorialmodinv(q), pow *= c;
+            for (int q = 0; q < m + 1; q++) B[q] = pow * mtable.factinv(q), pow *= c;
             A = convolution(A, B);
             A.resize(m + 1);
-            for (int i = 0; i < m + 1; i++) A[i] *= mtable.factorialmod(i);
+            for (int i = 0; i < m + 1; i++) A[i] *= mtable.fact(i);
             return A;
         }
 
@@ -1027,13 +1026,13 @@ public:
         fps<M> g(n), h(n);
         mint<M> power = 1;
         for (int i = 0; i < n; ++i) {
-            g[n-1-i] = F[i]*mtable.factorialmod(i);
-            h[i] = power*mtable.factorialmodinv(i);
+            g[n-1-i] = F[i]*mtable.fact(i);
+            h[i] = power*mtable.factinv(i);
             power *= shift;
         }
         g = convolution(std::move(g),std::move(h));
         fps<M> result(n);
-        for (int i = 0; i < n; ++i) result[i] = g[n-1-i]*mtable.factorialmodinv(i);
+        for (int i = 0; i < n; ++i) result[i] = g[n-1-i]*mtable.factinv(i);
         return result;
     }
     // fの微分を求める。
@@ -1241,5 +1240,4 @@ FormalPowerSeries<M> polynomial_interpolation(const list<constant_modint<M>>& X,
     return interpolate(interpolate, 0, N, 0);
 }
 
-#undef vall
 #endif /* FPS_OPERATION_HPP_ */
