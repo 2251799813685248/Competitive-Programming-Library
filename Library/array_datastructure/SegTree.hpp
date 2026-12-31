@@ -22,7 +22,6 @@ struct SegTree{
     static_assert(is_convertible_v<decltype(op), function<T(T, T)>>, "op must work as S(T, T)");
     
     int H;//セグ木の高さ-1  2^Hが最下段の個数
-    function<T(T,T)> operation;//各ノードに載ってる構造体に対する二項演算をする関数(min,max,sumなど)
 
     T* tree; //セグ木本体
     int max_capacity;
@@ -41,7 +40,7 @@ struct SegTree{
         if (N == 0){return;}
 
         //セグ木のサイズを決定
-        H = bit_width<uint>(max_capacity);
+        H = bit_width(bit_ceil<uint>(max_capacity))-1;
 
         //セグ木に実際に乗せるlistを構築
         tree = new T[1<<(H+1)];
@@ -66,7 +65,7 @@ struct SegTree{
         if (max_capacity == 0){return;}
 
         //セグ木のサイズを決定
-        H = bit_width<uint>(max_capacity);
+        H = bit_width(bit_ceil<uint>(max_capacity))-1;
 
         //セグ木に実際に乗せるlistを構築
         tree = new T[1<<(H+1)];
@@ -83,10 +82,10 @@ struct SegTree{
     }
 
     inline constexpr int get_left(uint index_on_tree){
-        return (1<<(H-1-bit_width<uint>(index_on_tree)))*(index_on_tree-bit_floor<uint>(index_on_tree));
+        return (1<<(H+1-bit_width<uint>(index_on_tree)))*(index_on_tree-bit_floor<uint>(index_on_tree));
     }
     inline constexpr int get_right(uint index_on_tree){
-        return (1<<(H-1-bit_width<uint>(index_on_tree)))*(1+index_on_tree-bit_floor<uint>(index_on_tree));
+        return (1<<(H+1-bit_width<uint>(index_on_tree)))*(1+index_on_tree-bit_floor<uint>(index_on_tree));
     }  
 
     /// @brief 指定した範囲をセグ木のノードに分解し、それぞれのインデックスがLからRの順に向かって列挙され、指定した関数に渡されて実行される。
@@ -179,22 +178,22 @@ struct SegTree{
 #endif
         T current_result = e;
         if (G(current_result)){return L;}
-        checkpoint:
-        int ctz = L == 0 ? H : __builtin_ctz(L);
-        if (!G(operation(current_result, tree[((1<<H)+L)>>ctz]))){
-            if (get_right(((1<<H)+L)>>ctz) == (1<<H)){
-                return 2147483647;
+        while (true){
+            int ctz = L == 0 ? H : __builtin_ctz(L);
+            if (!G(op(current_result, tree[((1<<H)+L)>>ctz]))){
+                if (get_right(((1<<H)+L)>>ctz) == (1<<H)){return 2147483647;}
+                current_result = op(current_result, tree[((1<<H)+L)>>ctz]);
+                L = get_right(((1<<H)+L)>>ctz);
+                continue;
             }
-            current_result = operation(current_result, tree[((1<<H)+L)>>ctz]);
-            L = get_right(((1<<H)+L)>>ctz);
-            goto checkpoint;
-        }
-        for (int i = ctz-1; i >= 0; i--){
-            if (!G(operation(current_result, tree[((1<<H)+L)>>i]))){
-                current_result = operation(current_result, tree[((1<<H)+L)>>i]);
-                L = get_right(((1<<H)+L)>>i);
-                goto checkpoint;
+            for (int i = ctz-1; i >= 0; i--){
+                if (!G(op(current_result, tree[((1<<H)+L)>>i]))){
+                    current_result = op(current_result, tree[((1<<H)+L)>>i]);
+                    L = get_right(((1<<H)+L)>>i);
+                    continue;
+                }
             }
+            break;
         }
         return L+1 <= max_capacity ? L+1 : 2147483647;
     }
@@ -210,23 +209,22 @@ struct SegTree{
         T current_result = e;
         if (G(current_result)){return R;}
         R--;
-        checkpoint:
-        int cto = __builtin_ctz(~R);//cto...count trailing one
-        if (!G(operation(current_result, tree[((1<<H)+R)>>cto]))){
-            if (get_left(((1<<H)+R)>>cto) == 0){
-                return -2147483648;
+        while (true){
+            int cto = __builtin_ctz(~R);//cto...count trailing one
+            if (!G(op(current_result, tree[((1<<H)+R)>>cto]))){
+                if (get_left(((1<<H)+R)>>cto) == 0){return -2147483648;}
+                current_result = op(current_result, tree[((1<<H)+R)>>cto]);
+                R = get_left(((1<<H)+R)>>cto)-1;
+                continue;
             }
-            current_result = operation(current_result, tree[((1<<H)+R)>>cto]);
-            R = get_left(((1<<H)+R)>>cto)-1;
-            goto checkpoint;
-        }
-
-        for (int i = cto-1; i >= 0; i--){
-            if (!G(operation(current_result, tree[((1<<H)+R)>>i]))){
-                current_result = operation(current_result, tree[((1<<H)+R)>>i]);
-                R = get_left(((1<<H)+R)>>i)-1;
-                goto checkpoint;
+            for (int i = cto-1; i >= 0; i--){
+                if (!G(op(current_result, tree[((1<<H)+R)>>i]))){
+                    current_result = op(current_result, tree[((1<<H)+R)>>i]);
+                    R = get_left(((1<<H)+R)>>i)-1;
+                    continue;
+                }
             }
+            break;
         }
         return R;
     }

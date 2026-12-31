@@ -17,7 +17,7 @@ class sorted_set{
     using bucket_type = list<T>;
 
 public:
-    inline constexpr sorted_set(): sz_(0), bucketsz_(0), max_bucketsz_(0), A(nullptr){}
+    inline constexpr sorted_set(): A(nullptr), sz_(0), bucketsz_(0), max_bucketsz_(0){}
     inline constexpr ~sorted_set(){
         for (int i = 0; i < bucketsz_; i++){
             A[i].~bucket_type();
@@ -176,8 +176,8 @@ public:
     iterator end(){return iterator(this,bucketsz_,0);}
     iterator end() const {return iterator(this,bucketsz_,0);}
 
-    iterator lower_bound(const T& key){auto [id,idx] = lower_bound_internal(key); return std::move(iterator(this,id,idx));}
-    iterator upper_bound(const T& key){auto [id,idx] = upper_bound_internal(key); return std::move(iterator(this,id,idx));}
+    iterator lower_bound(const T& key){auto [id,idx] = lower_bound_internal(key); return iterator(this,id,idx);}
+    iterator upper_bound(const T& key){auto [id,idx] = upper_bound_internal(key); return iterator(this,id,idx);}
 
     inline constexpr bool contains(const T& key){
         auto [id,idx] = lower_bound_internal(key);
@@ -260,7 +260,7 @@ public:
 #endif
         int bucketid = 0;
         while (k >= A[bucketid].size()){k -= A[bucketid].size();bucketid++;}
-        return std::move(iterator(this,bucketid,k));
+        return iterator(this,bucketid,k);
     }
 
     inline constexpr ll size() const {return sz_;}
@@ -283,7 +283,7 @@ public:
         ok = A[res[0]].size()-1; ng = -1;
         while (ok-ng>1){int mid = (ok+ng+1)/2; if (keys[mid] >= key){ok = mid;}else{ng = mid;}}
         res[1] = ok;
-        return std::move(res);
+        return res;
     }
     inline constexpr array<int,2> upper_bound_internal(const T& key){
         array<int,2> res{0,0};
@@ -295,7 +295,7 @@ public:
         ok = A[res[0]].size()-1; ng = -1;
         while (ok-ng>1){int mid = (ok+ng+1)/2; if (keys[mid] > key){ok = mid;}else{ng = mid;}}
         res[1] = ok;
-        return std::move(res);
+        return res;
     }
     inline constexpr void extend_to_internal(int new_sz){
         auto* replacement = static_cast<bucket_type*>(::operator new(sizeof(bucket_type)*new_sz));

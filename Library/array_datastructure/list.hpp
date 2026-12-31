@@ -2,13 +2,7 @@
 #define LIST__HPP_
 
 #include <algorithm>
-#include <iostream>
-#include <cassert>
-#include <cstring>
 #include <functional>
-#include <iterator>
-#include <type_traits>
-#include <utility>
 #include <fastio.hpp>
 using uint = unsigned int;
 using ll = long long;
@@ -571,7 +565,6 @@ class list{
         for (int i = sz_-count; i < sz_; ++i){A[i].~T();}
         sz_ -= count;
     }
-
     inline constexpr int next_capacity() const {
         return max_sz_ < 2 ? 2 : max_sz_+(max_sz_>>1);
     }
