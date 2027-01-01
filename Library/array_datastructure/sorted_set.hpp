@@ -1,3 +1,4 @@
+#pragma once
 #ifndef SORTED_SET__HPP_
 #define SORTED_SET__HPP_
 

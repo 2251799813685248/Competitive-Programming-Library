@@ -1,3 +1,4 @@
+#pragma once
 #ifndef SEG_TREE_HPP_
 #define SEG_TREE_HPP_
 

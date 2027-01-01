@@ -1,10 +1,11 @@
+#pragma once
 #ifndef SEG_TREE__DYNAMIC_LAZY_HPP_
 #define SEG_TREE__DYNAMIC_LAZY_HPP_
 
 #include <algorithm>
 #include <cassert>
 #include <cmath>
-#include <deque.hpp>
+#include <deque2.hpp>
 #include <functional>
 #include <iostream>
 #include <list.hpp>

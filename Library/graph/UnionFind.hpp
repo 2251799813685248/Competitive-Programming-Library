@@ -1,3 +1,4 @@
+#pragma once
 #ifndef UNION_FIND_HPP_
 #define UNION_FIND_HPP_
 

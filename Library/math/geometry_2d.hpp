@@ -1,3 +1,4 @@
+#pragma once
 #ifndef GEOMETRY__HPP_
 #define GEOMETRY__HPP_
 

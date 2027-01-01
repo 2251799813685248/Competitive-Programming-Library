@@ -1,8 +1,9 @@
+#pragma once
 #ifndef WAVELET_MATRIX_HPP_
 #define WAVELET_MATRIX_HPP_
 
 #include <cassert>
-#include <deque.hpp>
+#include <deque2.hpp>
 #include <iostream>
 #include <list.hpp>
 using ll = long long;
@@ -286,8 +287,8 @@ struct WaveletMatrix{
         M = list<FullyIndexableDictionary>(lbl);
         zcnt = list<uint>(lbl, 0);
         for (int i = lbl-1; i >= 0; i--){
-            deque<INTEGER> B;  //0
-            deque<INTEGER> C;  //1
+            deque2<INTEGER> B;  //0
+            deque2<INTEGER> C;  //1
             M[i] = FullyIndexableDictionary(max_size);
             for (size_t j = 0; j < max_size; j++){
                 if (A[j] & (e<<i)){

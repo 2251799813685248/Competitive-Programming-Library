@@ -1,3 +1,4 @@
+#pragma once
 #ifndef INV_TABLE_HPP_
 #define INV_TABLE_HPP_
 

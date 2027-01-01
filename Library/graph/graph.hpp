@@ -1,10 +1,11 @@
+#pragma once
 #ifndef GRAPH__HPP_
 #define GRAPH__HPP_
 
 #include <algorithm>
 #include <array>
 #include <cmath>
-#include <deque.hpp>
+#include <deque2.hpp>
 #include <priority_deque.hpp>
 #include <iostream>
 #include <list.hpp>

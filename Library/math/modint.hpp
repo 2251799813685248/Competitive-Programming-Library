@@ -1,7 +1,7 @@
+#pragma once
 #ifndef MODINT__HPP_
 #define MODINT__HPP_
 
-#include <iostream>
 #include <math_functions.hpp>
 
 using ll = long long;
@@ -60,16 +60,6 @@ struct constant_modint {
     }
     constant_modint inv() const {
         return inverse_mod<ll,ll>(val, M);
-    }
-
-    friend std::ostream& operator<<(std::ostream& os, const constant_modint& m) {
-        return os << m.val;
-    }
-    friend std::istream& operator>>(std::istream& is, constant_modint& m) {
-        ll x;
-        is >> x;
-        m = constant_modint(x);
-        return is;
     }
 };
 
@@ -137,16 +127,6 @@ struct dynamic_modint {
             u -= t * v; swap(u, v);
         }
         return dynamic_modint(u);
-    }
-
-    friend std::ostream& operator<<(std::ostream& os, const dynamic_modint& m) {
-        return os << m.val;
-    }
-    friend std::istream& operator>>(std::istream& is, dynamic_modint& m) {
-        ll x;
-        is >> x;
-        m = dynamic_modint(x);
-        return is;
     }
 };
 

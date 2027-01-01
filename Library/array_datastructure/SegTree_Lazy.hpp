@@ -1,3 +1,4 @@
+#pragma once
 #ifndef SEG_TREE__LAZY_HPP_
 #define SEG_TREE__LAZY_HPP_
 
@@ -6,9 +7,6 @@
 #include <list.hpp>
 #include <cmath>
 #include <algorithm>
-#include <cassert>
-#include <iostream>
-
 using namespace std;
 
 /// @brief 抽象化遅延セグメントツリー

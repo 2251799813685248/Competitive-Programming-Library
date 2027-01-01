@@ -1,3 +1,4 @@
+#pragma once
 #ifndef RLE_HPP_
 #define RLE_HPP_
 

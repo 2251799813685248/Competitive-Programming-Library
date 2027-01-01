@@ -1,3 +1,4 @@
+#pragma once
 #ifndef ROLLING_HASH_HPP_
 #define ROLLING_HASH_HPP_
 
@@ -13,7 +14,7 @@ using pll = array<ll, 2>;
 
 /// @brief ローリングハッシュの作成、接続など
 struct rolling_hash{
-    inline ull multiply_mod(ull x, ull y){
+    inline constexpr ull multiply_mod(ull x, ull y){
         ull a = x>>31, b = x&2147483647ull, c = y>>31, d = y&2147483647ull;
         ull mid1 = a*d+b*c;
         ull mid2 = mid1&1073741823ull;

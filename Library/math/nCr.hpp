@@ -1,9 +1,9 @@
 
+#pragma once
 #ifndef NCR_HPP_
 #define NCR_HPP_
 
 
-#include <utility>
 #include <list.hpp>
 #include <cmath>
 #include <cassert>

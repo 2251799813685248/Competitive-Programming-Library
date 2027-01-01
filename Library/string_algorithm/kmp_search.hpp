@@ -1,14 +1,14 @@
+#pragma once
 #ifndef KMP_SEARCH_HPP_
 #define KMP_SEARCH_HPP_
 
-#include <string>
 #include <list.hpp>
 using namespace std;
 
 
 
 /// @brief kmp_searchに使うスキップテーブルを作成
-list<int> create_partial_match_table(const string &t){
+template<typename T> inline list<int> create_partial_match_table(const T& t){
     list<int> table(t.size(),0);
     table[0] = -1;
     int j = -1;
@@ -26,8 +26,8 @@ list<int> create_partial_match_table(const string &t){
 /// @param s 
 /// @param t 
 /// @return 
-int kmp_search(const string &s, const string &t){
-    auto table = create_partial_match_table(t);
+template<typename T> inline int kmp_search(const T& s, const T& t){
+    auto table = create_partial_match_table<T>(t);
     int i = 0, j = 0;
     while (i+j < (int)s.size()){
         if (s[i+j] == t[j]){

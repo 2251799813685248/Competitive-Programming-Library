@@ -1,3 +1,4 @@
+#pragma once
 #ifndef PRIORITY__deque_HPP_
 #define PRIORITY__deque_HPP_
 

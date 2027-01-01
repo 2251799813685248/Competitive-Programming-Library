@@ -1,10 +1,9 @@
+#pragma once
 #ifndef FPS__HPP_
 #define FPS__HPP_
 
-#include <iostream>
-#include <iterator>
+#include <fastio.hpp>
 #include <list.hpp>
-#include <cassert>
 #include <modint.hpp>
 #include <mod_table.hpp>
 using namespace std;

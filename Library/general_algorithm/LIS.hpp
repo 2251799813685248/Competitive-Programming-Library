@@ -1,3 +1,4 @@
+#pragma once
 #ifndef LIS_HPP_
 #define LIS_HPP_
 

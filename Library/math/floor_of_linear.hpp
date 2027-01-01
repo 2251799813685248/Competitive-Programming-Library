@@ -1,3 +1,4 @@
+#pragma once
 #ifndef FLOOR_OF_LINEAR_HPP_
 #define FLOOR_OF_LINEAR_HPP_
 

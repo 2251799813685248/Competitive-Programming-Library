@@ -1,10 +1,11 @@
+#pragma once
 #ifndef CRT_HPP_
 #define CRT_HPP_
 
 
+#include <fastio.hpp>
 #include <array>
 #include <cmath>
-#include <cassert>
 #include <list.hpp>
 #include <math_functions.hpp>
 
@@ -24,7 +25,9 @@ template<typename T> inline constexpr ll len(const T& A){return ssize(A);}
 template<typename T> constexpr T crt_relatively_prime(const list<T>& r, const list<T>& m){
     T ans = 0;
     int N = len(r);
-    assert(N == len(m));
+#ifdef DEBUG_a1073741824
+    if (N != len(m)){log_error("ValueError: len(r) must be equal len(m)");}
+#endif
     list<T> A(N);
     for (int i = 0; i < N; i++){
         T b = r[i]%m[i];
@@ -44,7 +47,9 @@ template<typename T> constexpr T crt_relatively_prime(const list<T>& r, const li
 template<typename T> constexpr T crt_relatively_prime(const list<T>& r, const list<T>& m, T MOD){
     T ans = 0;
     int N = len(r);
-    assert(N == len(m));
+#ifdef DEBUG_a1073741824
+    if (N != len(m)){log_error("ValueError: len(r) must be equal len(m)");}
+#endif
     list<T> A(N);
     for (int i = 0; i < N; i++){
         T b = r[i]%m[i];
@@ -79,7 +84,9 @@ template<typename T> inline constexpr T internal_arrange_mod(T m1, T m2, T g){
 //modの最小公倍数も求まる。
 template<typename T> constexpr array<T, 2> crt(list<T> r, list<T> m){
     int N = len(r);
-    assert(N == len(m));
+#ifdef DEBUG_a1073741824
+    if (N != len(m)){log_error("ValueError: len(r) must be equal len(m)");}
+#endif
     for (int i = 0; i < N-1; i++){
         for (int j = i+1; j < N; j++){
             T g = gcd(m[i], m[j]);
@@ -101,7 +108,9 @@ template<typename T> constexpr array<T, 2> crt(list<T> r, list<T> m){
 //modの最小公倍数も求まる。
 template<typename T> constexpr array<T, 2> crt(list<T> r, list<T> m, T MOD){
     int N = len(r);
-    assert(N == len(m));
+#ifdef DEBUG_a1073741824
+    if (N != len(m)){log_error("ValueError: len(r) must be equal len(m)");}
+#endif
     for (int i = 0; i < N-1; i++){
         for (int j = i+1; j < N; j++){
             T g = gcd(m[i], m[j]);

@@ -1,14 +1,14 @@
+#pragma once
 #ifndef FPS_OPERATION_HPP_
 #define FPS_OPERATION_HPP_
 
 #include <array>
 #include <list.hpp>
 #include <algorithm>
-#include <functional>
 #if defined(__x86_64__) || defined(__i386__)
 #include <immintrin.h>
 #endif
-#include <deque.hpp>
+#include <deque2.hpp>
 #include <fps.hpp>
 #include <math_functions.hpp>
 #include <mod_table.hpp>

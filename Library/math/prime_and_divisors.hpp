@@ -1,3 +1,4 @@
+#pragma once
 #ifndef PRIME_AND_DIVISORS_HPP_
 #define PRIME_AND_DIVISORS_HPP_
 
@@ -7,7 +8,6 @@
 #include <algorithm>
 #include <cassert>
 #include <numeric>
-#include <iostream>
 using namespace std;
 using ll = long long;
 using ulll = __uint128_t;

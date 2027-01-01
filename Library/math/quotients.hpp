@@ -1,3 +1,4 @@
+#pragma once
 #ifndef QUOTIENTS_HPP_
 #define QUOTIENTS_HPP_
 

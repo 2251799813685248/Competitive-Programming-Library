@@ -1,3 +1,4 @@
+#pragma once
 #ifndef GENERAL__algorithm_sum_HPP_
 #define GENERAL__algorithm_sum_HPP_
 

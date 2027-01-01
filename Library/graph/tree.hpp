@@ -1,3 +1,4 @@
+#pragma once
 #ifndef TREE__HPP_
 #define TREE__HPP_
 

@@ -1,3 +1,4 @@
+#pragma once
 #ifndef MATRIX__HPP_
 #define MATRIX__HPP_
 

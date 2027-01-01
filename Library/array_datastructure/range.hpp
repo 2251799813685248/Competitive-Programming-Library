@@ -1,3 +1,4 @@
+#pragma once
 #ifndef RANGE__HPP_
 #define RANGE__HPP_
 

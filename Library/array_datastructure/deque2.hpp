@@ -1,8 +1,9 @@
+#pragma once
 #ifndef DEQUE__HPP_
 #define DEQUE__HPP_
 
+#include <fastio.hpp>
 #include <deque>
-#include <iostream>
 using ll = long long;
 using uint = unsigned int;
 
@@ -30,9 +31,7 @@ public:
     }
     inline constexpr T pop() {
 #ifdef DEBUG_a1073741824
-        if (A.empty()) {
-            std::cerr << "IndexError: pop from empty list" << std::endl;
-        }
+        if (A.empty()){log_error("IndexError: pop from empty list");}
 #endif
         auto temp = std::move(A.back());
         A.pop_back();
@@ -40,9 +39,7 @@ public:
     }
     inline constexpr T popleft() {
 #ifdef DEBUG_a1073741824
-        if (A.empty()) {
-            std::cerr << "IndexError: pop from empty list" << std::endl;
-        }
+        if (A.empty()){log_error("IndexError: pop from empty list");}
 #endif
         auto temp = std::move(A.front());
         A.pop_front();

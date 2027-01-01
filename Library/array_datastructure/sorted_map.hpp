@@ -1,3 +1,4 @@
+#pragma once
 #ifndef SORTED_MAP__HPP_
 #define SORTED_MAP__HPP_
 

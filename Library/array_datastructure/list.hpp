@@ -1,3 +1,4 @@
+#pragma once
 #ifndef LIST__HPP_
 #define LIST__HPP_
 
@@ -88,6 +89,12 @@ class list{
 #ifdef DEBUG_a1073741824
         if (A == nullptr){log_error("MemoryError: failed to allocate memory");}
 #endif
+        if constexpr (std::is_trivially_copyable_v<T> && std::is_trivially_copy_constructible_v<T> && std::is_trivially_copy_assignable_v<T>){
+            if (!std::is_constant_evaluated()){
+                memcpy(A, other.A, sz_*sizeof(T));
+                return;
+            }
+        }
         for (int i = 0; i < sz_; i++){
             new(&A[i]) T(other.A[i]);
         }
@@ -203,6 +210,12 @@ class list{
         max_sz_ = other.max_sz_;
         ::operator delete(A);
         A = static_cast<T*>(::operator new(sizeof(T)*max_sz_));
+        if constexpr (std::is_trivially_copyable_v<T> && std::is_trivially_copy_constructible_v<T> && std::is_trivially_copy_assignable_v<T>){
+            if (!std::is_constant_evaluated()){
+                memcpy(A, other.A, sz_*sizeof(T));
+                return *this;
+            }
+        }
         for (int i = 0; i < sz_; i++){
             new (&A[i]) T(other.A[i]);
         }
@@ -337,6 +350,7 @@ class list{
         A = B;
     }
     template <input_or_output_iterator InputIterator> inline constexpr void assign(InputIterator first, InputIterator last){
+        clear();
         reserve(last-first);
         while (first != last){append(*first); first++;}
     }
@@ -354,12 +368,9 @@ class list{
             append(val);
             return pos;
         }
-        if constexpr (std::is_trivially_copyable_v<T> &&
-                      std::is_trivially_copy_constructible_v<T> &&
-                      std::is_trivially_copy_assignable_v<T>){
+        if constexpr (std::is_trivially_copyable_v<T> && std::is_trivially_copy_constructible_v<T> && std::is_trivially_copy_assignable_v<T>){
             if (!std::is_constant_evaluated()){
                 if (sz_ < max_sz_){
-                    // val may refer to an element that the shift overwrites.
                     const T value(val);
                     std::memmove(A+idx+1, A+idx, sizeof(T)*(sz_-idx));
                     A[idx] = value;
@@ -493,6 +504,7 @@ class list{
     inline constexpr void sort(const function<bool(T,T)>& f){
         std::sort(begin(), end(), f);
     }
+    inline constexpr void sort_and_unique(){sort(); erase(unique(begin(), end()), end());}
     inline constexpr void reverse(){
         std::reverse(begin(), end());
     }
@@ -546,8 +558,8 @@ class list{
     inline constexpr ll size() const {return sz_;}
     inline constexpr ll maxsize() const {return max_sz_;}
     inline constexpr bool empty() const {return sz_ == 0;}
-    inline constexpr void changesize(int new_size){sz_ = new_size;}
-    inline constexpr void changemaxsize(int new_size){max_sz_ = new_size;}
+    inline constexpr void set_size(int new_size){sz_ = new_size;}
+    inline constexpr void set_maxsize(int new_size){max_sz_ = new_size;}
 
     private:
 

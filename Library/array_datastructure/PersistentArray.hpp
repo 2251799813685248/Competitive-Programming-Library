@@ -1,3 +1,4 @@
+#pragma once
 #ifndef PERSISTENT_ARRAY_HPP_
 #define PERSISTENT_ARRAY_HPP_
 

@@ -1,8 +1,9 @@
+#pragma once
 #ifndef MATH_FUNCTION_HPP_
 #define MATH_FUNCTION_HPP_
 
+#include <fastio.hpp>
 #include <array>
-#include <bit>
 #include <cmath>
 #include <cassert>
 using namespace std;
@@ -92,7 +93,9 @@ template<> constexpr ll powll(ll a, ll n){
 
 /// @brief floor(sqrt(N))を返す。1.5×10^19まで対応
 constexpr ll isqrt(ull N){
-    assert(N <= 15000000000000000000ull);
+#ifdef DEBUG_a1073741824
+    if (N > 15000000000000000000ull){log_error("N must less than or equal 15000000000000000000ull");}
+#endif
     ull ret = sqrt(N);
     while (ret*ret > N){
         ret--;

@@ -1,19 +1,15 @@
+#pragma once
 #ifndef FASTIO__HPP_
 #define FASTIO__HPP_
 
 #include <array>
 #include <bit>
-#include <charconv>
-#include <cstddef>
-#include <cstdint>
 #include <cstdio>
-#include <cstring>
-#include <iterator>
-#include <string>
-#include <string_view>
 #include <tuple>
 #include <type_traits>
-#include <utility>
+#include <cstring>
+#include <cstdint>
+#include <charconv>
 
 // C++20. Integer input must fit the destination type. For modint input, the
 // magnitude must fit uint64_t; negative values are reduced modulo the modulus.
@@ -33,8 +29,7 @@ template<> struct unsigned_type<__uint128_t> { using type = __uint128_t; };
 #endif
 template<class T> using unsigned_t = typename unsigned_type<T>::type;
 template<class T> inline constexpr bool signed_integer = integer<T> && T(-1) < T(0);
-template<class T> concept modular = requires(T x) { x.val; } &&
-    (requires { T::mod_value; } || requires { T::mod(); });
+template<class T> concept modular = requires(T x) { x.val; } && (requires { T::mod_value; } || requires { T::mod(); });
 template<class T> concept fraction = requires(T x) { x.denominator; };
 template<class T> constexpr auto modulus() {
     if constexpr (requires { T::mod_value; }) return T::mod_value;
@@ -96,6 +91,32 @@ template<class T> inline char* decimal_small(char* p, const T& value) {
         return decimal32(p,u);
     }
 }
+template<typename T> concept str = requires (T s){s.c_str();};
+class __temp_string{
+    char* A;
+    int sz_;
+    int max_sz_;
+    public:
+    __temp_string(): A(nullptr), sz_(0), max_sz_(0){}
+    ~__temp_string(){::operator delete(A);}
+    char* data(){return A;}
+    const char* c_str(){return A;}
+    void clear(){sz_ = 0;}
+    void extend(int new_size){
+        max_sz_ = new_size;
+        auto B = static_cast<char*>(::operator new(new_size*sizeof(char)));
+        if (sz_ > 0){memcpy(B, A, sz_*sizeof(char));}
+        ::operator delete(A);
+        A = B;
+    }
+    void append(char c){
+        if (sz_+1 >= max_sz_){extend(next_capacity());}
+        A[sz_] = c;
+        sz_++;
+    }
+    int next_capacity(){return max_sz_ < 2 ? 2 : max_sz_ + (max_sz_>>1);}
+    int size(){return sz_;}
+};
 } // namespace detail
 
 template<std::size_t BufferSize = 1 << 18>
@@ -186,18 +207,18 @@ class BasicInput {
             if (u >= mod) u %= mod;
             value.val = negative && u != 0 ? mod-u : u;
             return true;
-        } else if constexpr (std::is_same_v<T,std::string>) {
+        } else if constexpr (detail::str<T>) {
             int c = skip_space();
             if (c == EOF) return false;
             value.clear();
             do {
-                value.push_back(static_cast<char>(c));
+                value.append(static_cast<char>(c));
                 ++position_;
                 c = peek();
             } while (c != EOF && c > ' ');
             return true;
         } else if constexpr (std::is_floating_point_v<T>) {
-            std::string token;
+            detail::__temp_string token;
             if (!read_one(token)) return false;
             const char* first = token.data();
             const char* last = first+token.size();
@@ -219,6 +240,7 @@ class BasicInput {
             return std::apply([&](auto&... x) { return (read_one(x) && ...); },value);
         } else {
             static_assert(detail::unsupported<T>, "Unsupported fastio input type");
+            return false;
         }
     }
 public:
@@ -231,7 +253,7 @@ public:
         if (!good_) return false;
         return good_ = (read_one(values) && ...);
     }
-    template<class T> BasicInput& operator>>(T& value) { read(value); return *this; }
+    template<class T> BasicInput& operator>>(T& value) { read<T>(value); return *this; }
     explicit operator bool() const { return good_; }
 };
 
@@ -242,6 +264,7 @@ class BasicOutput {
     char buffer_[BufferSize];
     std::size_t size_ = 0;
     bool good_ = true;
+    int floating_point_precision = 12;
 
     bool drain() {
         if (!good_) return false;
@@ -331,12 +354,15 @@ class BasicOutput {
             return write_one(value.val);
         } else if constexpr (detail::fraction<T>) {
             return write_one(value.numerator) && write_one("/") && write_one(value.denominator);
-        } else if constexpr (std::is_convertible_v<const T&,std::string_view>) {
-            const std::string_view text(value);
-            return bytes(text.data(),text.size());
+        } else if constexpr (detail::str<T>) {
+            return bytes(value.c_str(),value.size());
+        } else if constexpr (std::is_same_v<T, const char*> || (std::is_array_v<T> && std::is_same_v<std::remove_cv_t<std::remove_extent_t<T>>, char>)){
+            int idx = 0;
+            while (value[idx] != '\0'){idx++;}
+            return bytes(value, idx);
         } else if constexpr (std::is_floating_point_v<T>) {
             char text[128];
-            const auto result = std::to_chars(text,text+sizeof(text),value);
+            const auto result = std::to_chars(text, text+sizeof(text), value, std::chars_format::fixed, floating_point_precision);
             if (result.ec != std::errc{}) return false;
             return bytes(text,static_cast<std::size_t>(result.ptr-text));
         } else if constexpr (detail::indexed_range<const T>) {
@@ -372,10 +398,11 @@ class BasicOutput {
         } else if constexpr (detail::tuple_like<T>) {
             [[maybe_unused]] bool first = true;
             return std::apply([&](const auto&... x) {
-                return (((std::exchange(first,false) || put(' ')) && write_one(x)) && ...);
+                return (((std::__exchange(first,false) || put(' ')) && write_one(x)) && ...);
             },value);
         } else {
             static_assert(detail::unsupported<T>, "Unsupported fastio output type");
+            return false;
         }
     }
 public:
@@ -384,6 +411,7 @@ public:
     BasicOutput& operator=(const BasicOutput&) = delete;
     ~BasicOutput() { flush(); }
     void set_file(FILE* file){file_ = file;}
+    void set_precision(int p){floating_point_precision = p;}
 
     // write concatenates its arguments; print separates them with spaces and
     // appends a newline. Ranges and tuples use spaces between their elements.
@@ -394,13 +422,13 @@ public:
     template<class... T> bool print(const T&... values) {
         if (!good_) return false;
         [[maybe_unused]] bool first = true;
-        good_ = (((std::exchange(first,false) || put(' ')) && write_one(values)) && ...);
+        good_ = (((std::__exchange(first,false) || put(' ')) && write_one(values)) && ...);
         return good_ && put('\n');
     }
     template<class... T> bool printflush(const T&... values) {
         if (!good_) return false;
         [[maybe_unused]] bool first = true;
-        good_ = (((std::exchange(first,false) || put(' ')) && write_one(values)) && ...);
+        good_ = (((std::__exchange(first,false) || put(' ')) && write_one(values)) && ...);
         return good_ && put('\n') && flush();
     }
     bool flush() { return drain() && (good_ = std::fflush(file_) == 0); }
