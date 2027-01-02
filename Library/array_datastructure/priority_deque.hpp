@@ -3,12 +3,14 @@
 #define PRIORITY__deque_HPP_
 
 
+#include <error_output.hpp>
+#include <iterator>
+#include <utility>
 #include <list.hpp>
 #include <cmath>
 #include <algorithm>
-#include <cassert>
-using namespace std;
 
+namespace a1073741824{
 
 /// @brief 両端優先度付きキュー
 /// @tparam T 
@@ -19,7 +21,7 @@ struct priority_deque{
     void adjust_max_heap_from_bottom(int idx){
         while (idx > 0){
             if (A[((idx-1)>>1)&-2] < A[idx]){
-                swap(A[((idx-1)>>1)&-2], A[idx]);
+                std::swap(A[((idx-1)>>1)&-2], A[idx]);
             }
             else{return;}
             idx--;
@@ -30,7 +32,7 @@ struct priority_deque{
     void adjust_min_heap_from_bottom(int idx){
         while (idx > 1){
             if (A[idx] < A[((idx-2)>>1)|1]){
-                swap(A[idx], A[((idx-2)>>1)|1]);
+                std::swap(A[idx], A[((idx-2)>>1)|1]);
             }
             else{return;}
             idx-=2;
@@ -40,7 +42,7 @@ struct priority_deque{
     }
     void build_heap(){
         for (int i = A.size()-1; i >= 0; i--){
-            if ((i&1) && A[i-1] < A[i]){swap(A[i-1], A[i]);}
+            if ((i&1) && A[i-1] < A[i]){std::swap(A[i-1], A[i]);}
             
             int n = A.size();
             int t = i;
@@ -48,29 +50,29 @@ struct priority_deque{
 	            while (2*t+1 < n){
 	        	int c = 2*t+3;
 	        	if (n <= c || A[c-2] < A[c]) c -= 2;
-	        	if (c < n && A[c] < A[t]){swap(A[t], A[c]); t = c;}
+                if (c < n && A[c] < A[t]){std::swap(A[t], A[c]); t = c;}
 	        	else break;
 	            }
 	        } else {
 	            while (2*t+2 < n){
 	        	int c = 2*t+4;
 	        	if (n <= c || A[c] < A[c-2]) c -= 2;
-	        	if (c < n && A[t] < A[c]){swap(A[t], A[c]); t = c;}
+                if (c < n && A[t] < A[c]){std::swap(A[t], A[c]); t = c;}
 	        	else break;
 	            }
 	        }
             if ((t|1) < (int)A.size() && A[t&-2] < A[t|1]){
-	            swap(A[t&-2], A[t|1]);
+	            std::swap(A[t&-2], A[t|1]);
 	            t ^= 1;
 	        }
         
 	        int p;
 	        while (i < t && A[p=(((t>>1)-1)&-2)] < A[t]){
-	            swap(A[p], A[t]);
+	            std::swap(A[p], A[t]);
 	            t = p;
 	        }
 	        while (i < t && A[t] < A[p=(((t>>1)-1)|1)]){
-	            swap(A[p], A[t]);
+	            std::swap(A[p], A[t]);
 	            t = p;
 	        }
         }
@@ -78,8 +80,7 @@ struct priority_deque{
 #ifdef DEBUG_a1073741824
     inline constexpr void assert_empty() const {
         if (A.empty()){
-            cerr << "IndexError: operation on  an empty priority_deque" << endl;
-            assert(false);
+            log_error("IndexError: operation on  an empty priority_deque");
         }
     }
 #endif
@@ -92,7 +93,7 @@ struct priority_deque{
     void push(const T& value){
         if (A.size()&1){
             if (A.back() < value){
-                A.insert(prev(A.end()), value);
+                A.insert(std::prev(A.end()), value);
                 adjust_max_heap_from_bottom(A.size()-2);
             }
             else{
@@ -107,7 +108,7 @@ struct priority_deque{
                 adjust_max_heap_from_bottom(A.size()-1);
             }
             else if (A.back() < A[((A.size()-2)>>1)|1]){
-                swap(A.back(), A[((A.size()-2)>>1)|1]);
+                std::swap(A.back(), A[((A.size()-2)>>1)|1]);
                 adjust_min_heap_from_bottom(((A.size()-2)>>1)|1);
             }
         }
@@ -127,19 +128,19 @@ struct priority_deque{
                     return ret;
                 }
                 if (A[(idx<<1)+1] < A[(idx<<1)+3]){
-                    swap(A[idx], A[(idx<<1)+1]);
+                    std::swap(A[idx], A[(idx<<1)+1]);
                     idx<<=1;
                     idx+=1;
                 }
                 else{
-                    swap(A[idx], A[(idx<<1)+3]);
+                    std::swap(A[idx], A[(idx<<1)+3]);
                     idx<<=1;
                     idx+=3;
                 }
             }
             else{
                 if (A[(idx<<1)+1] < A[idx]){
-                    swap(A[idx], A[(idx<<1)+1]);
+                    std::swap(A[idx], A[(idx<<1)+1]);
                 }
                 idx<<=1;
                 idx+=1;
@@ -148,7 +149,7 @@ struct priority_deque{
         }
         if (A.size() < 2){return ret;}
         if (A[idx-1] < A[idx]){
-            swap(A[idx], A[idx-1]);
+            std::swap(A[idx], A[idx-1]);
             adjust_max_heap_from_bottom(idx-1);
         }
         return std::move(ret);
@@ -167,19 +168,19 @@ struct priority_deque{
                     return ret;
                 }
                 if (A[(idx<<1)+2] < A[(idx<<1)+4]){
-                    swap(A[idx], A[(idx<<1)+4]);
+                    std::swap(A[idx], A[(idx<<1)+4]);
                     idx<<=1;
                     idx+=4;
                 }
                 else{
-                    swap(A[idx], A[(idx<<1)+2]);
+                    std::swap(A[idx], A[(idx<<1)+2]);
                     idx<<=1;
                     idx+=2;
                 }
             }
             else{
                 if (A[idx] < A[(idx<<1)+2]){
-                    swap(A[idx], A[(idx<<1)+2]);
+                    std::swap(A[idx], A[(idx<<1)+2]);
                 }
                 idx<<=1;
                 idx+=2;
@@ -189,13 +190,13 @@ struct priority_deque{
         if (A.size() < 2){return ret;}
         if (idx+1 == A.size()){
             if (A.back() < A[((idx-1)>>1)|1]){
-                swap(A.back(), A[((idx-1)>>1)|1]);
+                std::swap(A.back(), A[((idx-1)>>1)|1]);
                 adjust_min_heap_from_bottom(((idx-1)>>1)|1);
             }
         }
         else{
             if (A[idx] < A[idx+1]){
-                swap(A[idx], A[idx+1]);
+                std::swap(A[idx], A[idx+1]);
                 adjust_min_heap_from_bottom(idx+1);
             }
         }
@@ -219,5 +220,5 @@ struct priority_deque{
 };
 
 
-
+}
 #endif /* PRIORITY__deque_HPP_ */

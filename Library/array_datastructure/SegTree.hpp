@@ -2,15 +2,16 @@
 #ifndef SEG_TREE_HPP_
 #define SEG_TREE_HPP_
 
+#include <bit>
 #include <functional>
 #include <iostream>
 #include <list.hpp>
 #include <cmath>
 #include <algorithm>
 #include <cassert>
-using namespace std;
 
 
+namespace a1073741824{
 
 /// @brief 抽象化セグメントツリー
 /// @note コンストラクタ1 SegTree(配列)
@@ -20,7 +21,7 @@ using namespace std;
 /// @tparam 二項演算関数
 template<typename T, T e, auto op>
 struct SegTree{
-    static_assert(is_convertible_v<decltype(op), function<T(T, T)>>, "op must work as S(T, T)");
+    static_assert(std::is_convertible_v<decltype(op), std::function<T(T, T)>>, "op must work as S(T, T)");
     
     int H;//セグ木の高さ-1  2^Hが最下段の個数
 
@@ -41,7 +42,7 @@ struct SegTree{
         if (N == 0){return;}
 
         //セグ木のサイズを決定
-        H = bit_width(bit_ceil<uint>(max_capacity))-1;
+        H = std::bit_width(std::bit_ceil<uint>(max_capacity))-1;
 
         //セグ木に実際に乗せるlistを構築
         tree = new T[1<<(H+1)];
@@ -66,7 +67,7 @@ struct SegTree{
         if (max_capacity == 0){return;}
 
         //セグ木のサイズを決定
-        H = bit_width(bit_ceil<uint>(max_capacity))-1;
+        H = std::bit_width(std::bit_ceil<uint>(max_capacity))-1;
 
         //セグ木に実際に乗せるlistを構築
         tree = new T[1<<(H+1)];
@@ -83,17 +84,17 @@ struct SegTree{
     }
 
     inline constexpr int get_left(uint index_on_tree){
-        return (1<<(H+1-bit_width<uint>(index_on_tree)))*(index_on_tree-bit_floor<uint>(index_on_tree));
+        return (1<<(H+1-std::bit_width<uint>(index_on_tree)))*(index_on_tree-std::bit_floor<uint>(index_on_tree));
     }
     inline constexpr int get_right(uint index_on_tree){
-        return (1<<(H+1-bit_width<uint>(index_on_tree)))*(1+index_on_tree-bit_floor<uint>(index_on_tree));
+        return (1<<(H+1-std::bit_width<uint>(index_on_tree)))*(1+index_on_tree-std::bit_floor<uint>(index_on_tree));
     }  
 
     /// @brief 指定した範囲をセグ木のノードに分解し、それぞれのインデックスがLからRの順に向かって列挙され、指定した関数に渡されて実行される。
     template<class Visitor> void for_each_range_node(int L, int R, Visitor visit)const{
         int leaf = L+(1<<H);
         const uint length = R-L;
-        if (has_single_bit(length) && (L&(length-1)) == 0) {
+        if (std::has_single_bit(length) && (L&(length-1)) == 0) {
             visit(leaf>>std::countr_zero(length));
             return;
         }
@@ -105,12 +106,12 @@ struct SegTree{
         // 左側は小さいブロックから、右側は大きいブロックから辿ると、
         // 両方とも区間の左から右の順に列挙できる。
         for (uint remaining = mid-L; remaining; remaining &= remaining-1) {
-            const int level = countr_zero(remaining);
+            const int level = std::countr_zero(remaining);
             visit(leaf >> level);
             leaf += remaining&-remaining;
         }
         for (uint remaining = R-mid; remaining;) {
-            const int level = bit_width(remaining) - 1;
+            const int level = std::bit_width(remaining) - 1;
             const int block = 1 << level;
             visit(leaf >> level);
             leaf += block;
@@ -173,7 +174,7 @@ struct SegTree{
     /// @note 判定関数Gは、区間を広げていったときにfalse,false,false,...false,true,true,true...のように、falseが続いた後にtrueが続くものでなければならない。 
     /// @param L 左端
     /// @param G 判定関数...boolを返す。引数としてTを受け取るが、これはT.range_get(L, t)が入り、これに関する条件式を自分で関数内に記述することで、このようなtの最小が求まる。
-    int min_right(int L, const function<bool(T)> &G){
+    int min_right(int L, const std::function<bool(T)> &G){
 #ifdef DEBUG_a1073741824
         if (L >= max_capacity || L < 0){assert(false);}
 #endif
@@ -202,7 +203,7 @@ struct SegTree{
     /// @note 判定関数Gは、区間を広げていったときにfalse,false,false,...false,true,true,true...のように、falseが続いた後にtrueが続くものでなければならない。
     /// @param R 右端 
     /// @param G 判定関数...boolを返す。引数としてTを受け取るが、これはT.range_get(t, R)が入り、これに関する条件式を自分で関数内に記述することで、このようなtの最大が求まる。
-    int max_left(int R, const function<bool(T)> &G){
+    int max_left(int R, const std::function<bool(T)> &G){
 #ifdef DEBUG_a1073741824
         if (R > max_capacity || R < 0){assert(false);}
 #endif
@@ -239,6 +240,6 @@ struct SegTree{
 };
 
 
-
+}
 
 #endif /* SEG_TREE_HPP_ */

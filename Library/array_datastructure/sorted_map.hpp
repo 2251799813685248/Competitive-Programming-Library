@@ -2,11 +2,14 @@
 #ifndef SORTED_MAP__HPP_
 #define SORTED_MAP__HPP_
 
+#include <array.hpp>
 #include <list.hpp>
 #include <algorithm>
 
+
+namespace a1073741824{
+
 using ll = long long;
-using namespace std;
 
 template<typename T, typename U, int B = 256>
 class sorted_map{
@@ -339,4 +342,5 @@ public:
     int max_bucketsz_;
 };
 
+}
 #endif /* SORTED_MAP__HPP_ */

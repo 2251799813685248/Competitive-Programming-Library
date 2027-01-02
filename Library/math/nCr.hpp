@@ -4,6 +4,8 @@
 #define NCR_HPP_
 
 
+#include <algorithm>
+#include <iterator>
 #include <list.hpp>
 #include <cmath>
 #include <cassert>
@@ -11,13 +13,15 @@
 #include <prime_and_divisors.hpp>
 #include <CRT.hpp>
 #include <modint.hpp>
-using namespace std;
+
+namespace a1073741824{
+
 using ll = long long;
 using ull = unsigned long long;
 
-#ifndef LEN_DEFINED
-#define LEN_DEFINED
-template<typename T> inline constexpr ll len(const T& A){return ssize(A);}
+#ifndef CPL_LEN_DEFINED
+#define CPL_LEN_DEFINED
+template<typename T> inline constexpr ll len(const T& A){return std::ssize(A);}
 #endif
 
 
@@ -30,7 +34,7 @@ struct factorialncr{
     list<uint> factorialmodinv;
     uint N_MAX;
     factorialncr(const uint N_MAX__){
-        N_MAX = max(1u, N_MAX__);
+        N_MAX = std::max(1u, N_MAX__);
         factorialmod = list<uint>(N_MAX+1);
         factorialmodinv = list<uint>(N_MAX+1);
         factorialmod[0] = 1;
@@ -65,7 +69,7 @@ struct factorialncr2{
     uint N_MAX;
     uint M;
     factorialncr2(const uint N_MAX__, const uint MOD){
-        N_MAX = max(1u, N_MAX__);
+        N_MAX = std::max(1u, N_MAX__);
         M = MOD;
         factorialmod = list<uint>(N_MAX+1);
         factorialmodinv = list<uint>(N_MAX+1);
@@ -105,7 +109,7 @@ struct factorialncr3{
     list<uint> factorialmodinv;
 
     factorialncr3(uint N_MAX__, ull MOD){
-        N_MAX = max(N_MAX__, 1u); //0が入ってくるとバグるので調整
+        N_MAX = std::max(N_MAX__, 1u); //0が入ってくるとバグるので調整
         M = MOD;
         list<uint> M_fact;
         for (auto& p : factorize(M)){
@@ -306,7 +310,6 @@ struct tablencr{
     }
 };
 
-
-
+}
 
 #endif /* NCR_HPP_ */

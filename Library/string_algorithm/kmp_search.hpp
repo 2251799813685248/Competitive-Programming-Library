@@ -3,9 +3,8 @@
 #define KMP_SEARCH_HPP_
 
 #include <list.hpp>
-using namespace std;
 
-
+namespace a1073741824{
 
 /// @brief kmp_searchに使うスキップテーブルを作成
 template<typename T> inline list<int> create_partial_match_table(const T& t){
@@ -46,7 +45,6 @@ template<typename T> inline int kmp_search(const T& s, const T& t){
     return -1;
 }
 
-
-
+}
 
 #endif /* KMP_SEARCH_HPP_ */

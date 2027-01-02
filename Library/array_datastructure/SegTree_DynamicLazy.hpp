@@ -2,17 +2,16 @@
 #ifndef SEG_TREE__DYNAMIC_LAZY_HPP_
 #define SEG_TREE__DYNAMIC_LAZY_HPP_
 
-#include <algorithm>
 #include <cassert>
 #include <cmath>
 #include <deque2.hpp>
 #include <functional>
-#include <iostream>
 #include <list.hpp>
-using namespace std;
+
+
+namespace a1073741824{
+
 using ll = long long;
-
-
 
 /// @brief 抽象化動的遅延セグメントツリー
 /// @attention コンストラクタ DynamicLazySegTree(N, e, op, init, mapping, composition , id)
@@ -29,10 +28,10 @@ struct DynamicLazySegTree{
     int log2N;//セグ木の高さ-1
     ll max_capacity;
     info e;///セグ木に載っているものの単位元
-    function<info(info,info)> operation;//各ノードに載ってる構造体に対する二項演算をする関数(min,max,sumなど)
-    function<info(ll,ll)> init_info; //区間[l,r]に対する初期値を返す関数
-    function<info(func,info)> mapping;//更新を行うとどうなるか？(アフィン変換ならx -> ax+b)
-    function<func(func,func)> composition;//mを合成した結果(ax+bのあとにcx+dを作用させると実質acx+bc+dになるなど)
+    std::function<info(info,info)> operation;//各ノードに載ってる構造体に対する二項演算をする関数(min,max,sumなど)
+    std::function<info(ll,ll)> init_info; //区間[l,r]に対する初期値を返す関数
+    std::function<info(func,info)> mapping;//更新を行うとどうなるか？(アフィン変換ならx -> ax+b)
+    std::function<func(func,func)> composition;//mを合成した結果(ax+bのあとにcx+dを作用させると実質acx+bc+dになるなど)
     func id;//mappingの恒等写像版(アフィン変換ならx -> 1x+0など)
 
     //セグ木のノードを扱う
@@ -53,7 +52,7 @@ struct DynamicLazySegTree{
     /// @param m 更新を行うとどうなるか？(アフィン変換ならx -> ax+b)
     /// @param c mを合成した結果((u,v)でu(v())の結果を返すものとする)(ax+bのあとにcx+dを作用させると実質acx+bc+dになるなど)
     /// @param ididid mの恒等写像版(アフィン変換ならx -> 1x+0)
-    DynamicLazySegTree(ll N, info eee, function<info(info,info)> op, function<info(ll,ll)> I, function<info(func,info)> m, function<func(func,func)> c, func ididid){
+    DynamicLazySegTree(ll N, info eee, std::function<info(info,info)> op, std::function<info(ll,ll)> I, std::function<info(func,info)> m, std::function<func(func,func)> c, func ididid){
         //基本情報を登録
         e = eee;
         operation = op;
@@ -150,7 +149,7 @@ struct DynamicLazySegTree{
     /// @attention 判定関数Gは、区間を広げていったときにfalse,false,false,...false,true,true,true...のように、falseが続いた後にtrueが続くものでなければならない。 
     /// @param L 左端
     /// @param G 判定関数...boolを返す。引数としてinfoを受け取るが、これはT.range_get(L, t)が入り、これに関する条件式を自分で関数内に記述することで、このようなtの最小が求まる。
-    ll min_right(ll L, const function<bool(info)> &G){
+    ll min_right(ll L, const std::function<bool(info)> &G){
         stk.clear();
         if (L >= max_capacity || L < 0){assert(false);}
         info current_result = e;
@@ -262,4 +261,5 @@ struct DynamicLazySegTree{
     }
 };
 
+}
 #endif /* SEG_TREE__DYNAMIC_LAZY_HPP_ */

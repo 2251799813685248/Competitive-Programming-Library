@@ -2,12 +2,17 @@
 #ifndef ROLLING_HASH_HPP_
 #define ROLLING_HASH_HPP_
 
-#include <fastio.hpp>
+#include <algorithm>
+#include <cstddef>
+#include <string2.hpp>
+#include <error_output.hpp>
 #include <list.hpp>
-#include <array>
+#include <array.hpp>
 #include <random>
 #include <math_functions.hpp>
-using namespace std;
+
+namespace a1073741824{
+
 using ll = long long;
 using pll = array<ll, 2>;
 
@@ -23,20 +28,22 @@ struct rolling_hash{
         ret = (ret>>61)+(ret&2305843009213693951ull);
         return ret < 2305843009213693951ull ? ret : ret-2305843009213693951ull;
     }
-    random_device rd;
-    uniform_int_distribution<int> ui1;
-    uniform_int_distribution<int> ui2;
+    std::random_device rd;
+    std::uniform_int_distribution<int> ui1;
+    std::uniform_int_distribution<int> ui2;
     ull B = 0;
     ull Binv;
     ull* powBull;
     ull* powBinvull;
     /// @brief ローリングハッシュライブラリを初期化
     rolling_hash(ull MAX_LEN){
-        MAX_LEN = max(MAX_LEN, 1ull);
+        MAX_LEN = std::max(MAX_LEN, 1ull);
+#ifdef DEBUG_a1073741824
         if (MAX_LEN > 2147483647){log_error("ValueError: Too large or negative size");}
-        mt19937 gen(rd());
-        ui1 = uniform_int_distribution<int>(134217728, 2147483647);
-        ui2 = uniform_int_distribution<int>(1, 2147483647);
+#endif
+        std::mt19937 gen(rd());
+        ui1 = std::uniform_int_distribution<int>(134217728, 2147483647);
+        ui2 = std::uniform_int_distribution<int>(1, 2147483647);
         //Bを設定
         while (B % 2305843009213693951ull == 0){
             B = (((ull)ui1(gen))<<31) + ui2(gen);
@@ -58,11 +65,11 @@ struct rolling_hash{
     /// @brief 文字列Sにおいて、indexが0以上i以下の部分文字列のローリングハッシュを生成する。
     /// @param S 
     /// @return ローリングハッシュを記録した配列
-    list<ull> gen_hash(const string &S){
+    list<ull> gen_hash(const string2 &S){
         list<ull> r(S.size());
         r[0] = char_to_digit(S[0]);
         ull temp = B;
-        for (size_t i = 1; i < S.size(); i++){
+        for (std::size_t i = 1; i < S.size(); i++){
             r[i] = r[i-1] + multiply_mod(temp, char_to_digit(S[i]));
             if (r[i] >= 2305843009213693951ull){
                 r[i] -= 2305843009213693951ull;
@@ -97,6 +104,6 @@ struct rolling_hash{
     }
 };
 
-
+}
 
 #endif /* ROLLING_HASH_HPP_ */

@@ -1,6 +1,8 @@
 {
     "registered_library": [
         "fastio.hpp",
+        "error_output.hpp",
+        "array.hpp",
         "list.hpp",
         "range.hpp",
         "deque.hpp",

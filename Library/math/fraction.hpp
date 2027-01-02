@@ -1,6 +1,15 @@
+#pragma once
+#ifndef FRACTION_HPP_
+#define FRACTION_HPP_
+
+#include <numeric>
+#include <utility>
 #include <cassert>
 #include <iostream>
 #include <math_functions.hpp>
+
+namespace a1073741824{
+
 template<typename T> struct fraction{
     T numerator;
     T denominator;
@@ -35,6 +44,7 @@ template<typename T> struct fraction{
         return ceil2(numerator, denominator);
     }
     inline constexpr fraction& reduce(){
+        using std::gcd;
         T g = gcd(numerator, denominator);
         if (g < 0){g *= -1;}
         if (denominator < 0){g *= -1;}
@@ -43,7 +53,7 @@ template<typename T> struct fraction{
         return *this;
     }
     inline constexpr fraction& inv(){
-        swap(denominator, numerator);
+        std::swap(denominator, numerator);
         assert(denominator != 0);
         if (denominator < 0){
             denominator *= -1;
@@ -94,3 +104,7 @@ template<typename T> struct fraction{
 
 
 };
+
+}
+
+#endif /* FRACTION_HPP_ */

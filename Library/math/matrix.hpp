@@ -2,15 +2,18 @@
 #ifndef MATRIX__HPP_
 #define MATRIX__HPP_
 
+#include <algorithm>
+#include <utility>
 #include <list.hpp>
 #include <string>
 #include <cmath>
-#include <iostream>
-#include <cassert>
+#include <error_output.hpp>
 #include <modint.hpp>
 #include <prime_and_divisors.hpp>
 #include <matrix_modint.hpp>
-using namespace std;
+
+namespace a1073741824{
+
 using ll = long long;
 
 
@@ -97,8 +100,7 @@ class matrix{
     matrix& operator+=(const matrix &A){
 #ifdef DEBUG_a1073741824
         if (H != A.H  || W != A.W){
-            cerr << "SizeError: addition of matrix" << endl;
-            assert(false);
+            log_error("SizeError: addition of matrix");
         }
 #endif
         if constexpr (matrix_modint_detail::Modint<T>) {
@@ -115,8 +117,7 @@ class matrix{
     matrix& operator-=(const matrix &A){
 #ifdef DEBUG_a1073741824
         if (H != A.H  || W != A.W){
-            cerr << "SizeError: subtraction of matrix" << endl;
-            assert(false);
+            log_error("SizeError: subtraction of matrix");
         }
 #endif
         if constexpr (matrix_modint_detail::Modint<T>) {
@@ -136,8 +137,7 @@ class matrix{
         } else {
 #ifdef DEBUG_a1073741824
             if (W != A.H){
-                cerr << "SizeError: multiplication of matrix" << endl;
-                assert(false);
+                log_error("SizeError: multiplication of matrix");
             }
 #endif
             matrix ans(H,A.W,0);
@@ -225,7 +225,7 @@ class matrix{
     }
 
     inline constexpr void transpose(){
-        swap(H,W);
+        std::swap(H,W);
         list<list<T>> temp(H, list<T>(W));
         for (int i = 0; i < W; i++){
             for (int j = 0; j < H; j++){
@@ -238,7 +238,7 @@ class matrix{
     inline constexpr ll size() const {return H;}
     inline constexpr ll rowsize() const {return H;}
     inline constexpr ll columsize() const {return W;}
-    inline constexpr bool empty() const {return min(H,W) == 0;}
+    inline constexpr bool empty() const {return std::min(H,W) == 0;}
     inline constexpr list<T>& operator[](const int row){
         return M[row];
     }
@@ -306,7 +306,7 @@ matrixT row_simplification(matrixT M){
                 if constexpr (matrix_modint_detail::is_modint_matrix<matrixT>) {
                     matrix_modint_detail::reduce_pivot(M, i, j, non_zero_col);
                 } else {
-                    for (int k = non_zero_col; k < W; k++){swap(M[i][k], M[j][k]);}
+                    for (int k = non_zero_col; k < W; k++){std::swap(M[i][k], M[j][k]);}
                     typename matrixT::value_type inv = 1/M[i][non_zero_col];
                     for (int k = non_zero_col; k < W; k++){M[i][k] *= inv;}
                     for (int l = 0; l < H; l++){
@@ -328,11 +328,10 @@ matrixT row_simplification(matrixT M){
 }
 /// @brief 正方行列の逆行列を求める。第一引数がfalseなら正則行列でない。
 template<typename matrixT>
-pair<bool, matrixT> inverse_matrix(matrixT M){
+std::pair<bool, matrixT> inverse_matrix(matrixT M){
 #ifdef DEBUG_a1073741824
     if (M.H != M.W){
-        cerr << "SizeError: not a square matrix" << endl;
-        assert(false);
+        log_error("SizeError: not a square matrix");
     }
 #endif
     for (int i = 0; i < M.H; i++){
@@ -349,7 +348,7 @@ pair<bool, matrixT> inverse_matrix(matrixT M){
     for (int i = 0; i < M.H; i++){
         M[i].erase(M[i].begin(), M[i].begin()+M.W);
     }
-    return make_pair(regular, M);
+    return std::make_pair(regular, M);
 }
 
 /// @brief 拡大係数行列Aで表される連立方程式を解く
@@ -413,8 +412,7 @@ list<list<typename matrixT::value_type>> solve_linear_equations(const matrixT &A
 template<typename matrixT> constexpr matrixT::value_type det_mod_P(matrixT A){
 #ifdef DEBUG_a1073741824
     if (A.H != A.W){
-        cerr << "SizeError: not a square matrix" << endl;
-        assert(false);
+        log_error("SizeError: not a square matrix");
     }
 #endif
 #ifdef DEBUG_a1073741824
@@ -427,8 +425,7 @@ template<typename matrixT> constexpr matrixT::value_type det_mod_P(matrixT A){
         }
     }();
     if (!MillerRabin<ull>(mod)){
-        cerr << "MOD is not a prime number" << endl;
-        assert(false);
+        log_error("MOD is not a prime number");
     }
 #endif
     int non_zero_column = 0;
@@ -440,7 +437,7 @@ template<typename matrixT> constexpr matrixT::value_type det_mod_P(matrixT A){
             if (non_zero_column == A.W){break;}
             for (int k = i; k < A.H; k++){
                 if (A[k][non_zero_column] != 0){
-                    swap(A[i],A[k]);
+                    std::swap(A[i],A[k]);
                     if (i != k){swapcnt++;}
                     det *= A[i][non_zero_column];
                     A.row_transformation_division(i, A[i][non_zero_column]);
@@ -459,7 +456,6 @@ template<typename matrixT> constexpr matrixT::value_type det_mod_P(matrixT A){
     return (swapcnt&1) ? (-1)*det : det;
 }
 
-
-
+}
 
 #endif /* MATRIX__HPP_ */

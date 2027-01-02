@@ -2,12 +2,14 @@
 #ifndef SEG_TREE__LAZY_HPP_
 #define SEG_TREE__LAZY_HPP_
 
+#include <cassert>
 #include <bit>
 #include <functional>
 #include <list.hpp>
 #include <cmath>
 #include <algorithm>
-using namespace std;
+
+namespace a1073741824{
 
 /// @brief 抽象化遅延セグメントツリー
 /// @attention コンストラクタ1 LazySegTree(配列)
@@ -21,9 +23,9 @@ using namespace std;
 /// @tparam id mappingの恒等写像版(アフィン変換ならx -> 1x+0など)
 template<typename T, typename F, T e, auto op, auto mapping, auto composition, F id>
 struct LazySegTree{
-    static_assert(is_convertible_v<decltype(op), function<T(T, T)>>, "op must work as S(T, T)");
-    static_assert(is_convertible_v<decltype(mapping), function<T(F, T)>>, "mapping must work as T(F, T)");
-    static_assert(is_convertible_v<decltype(composition), function<F(F, F)>>, "composition must work as F(F, F)");
+    static_assert(std::is_convertible_v<decltype(op), std::function<T(T, T)>>, "op must work as S(T, T)");
+    static_assert(std::is_convertible_v<decltype(mapping), std::function<T(F, T)>>, "mapping must work as T(F, T)");
+    static_assert(std::is_convertible_v<decltype(composition), std::function<F(F, F)>>, "composition must work as F(F, F)");
     
     int H;//セグ木の高さ-1  2^Hが最下段の個数
 
@@ -52,15 +54,15 @@ struct LazySegTree{
         if (N == 0){return;}
 
         //セグ木のサイズを決定
-        H = bit_width(bit_ceil<uint>(max_capacity))-1;
+        H = std::bit_width(std::bit_ceil<uint>(max_capacity))-1;
 
         //セグ木に実際に乗せるlistを構築
         tree_T = new T[1<<(H+1)];
         tree_T[0] = e;
         tree_F = new F[1<<H];
-        fill(tree_F, tree_F+(1<<H), id);
+        std::fill(tree_F, tree_F+(1<<H), id);
         is_id = new bool[1<<H];
-        fill(is_id, is_id+(1<<H), true);
+        std::fill(is_id, is_id+(1<<H), true);
         for (int i = 0; i < max_capacity; i++){
             tree_T[i+(1<<H)] = I;
         }
@@ -85,15 +87,15 @@ struct LazySegTree{
         if (A.empty()){return;}
 
         //セグ木のサイズを決定
-        H = bit_width(bit_ceil<uint>(max_capacity))-1;
+        H = std::bit_width(std::bit_ceil<uint>(max_capacity))-1;
 
         //セグ木に実際に乗せるlistを構築
         tree_T = new T[1<<(H+1)];
         tree_T[0] = e;
         tree_F = new F[1<<H];
-        fill(tree_F, tree_F+(1<<H), id);
+        std::fill(tree_F, tree_F+(1<<H), id);
         is_id = new bool[1<<H];
-        fill(is_id, is_id+(1<<H), true);
+        std::fill(is_id, is_id+(1<<H), true);
         for (int i = 0, sz = max_capacity; i < sz; i++){
             tree_T[i+(1<<H)] = A[i];
         }
@@ -111,10 +113,10 @@ struct LazySegTree{
     }
 
     inline constexpr int get_left(uint index_on_tree){
-        return (1<<(H+1-bit_width<uint>(index_on_tree)))*(index_on_tree-bit_floor<uint>(index_on_tree));
+        return (1<<(H+1-std::bit_width<uint>(index_on_tree)))*(index_on_tree-std::bit_floor<uint>(index_on_tree));
     }
     inline constexpr int get_right(uint index_on_tree){
-        return (1<<(H+1-bit_width<uint>(index_on_tree)))*(1+index_on_tree-bit_floor<uint>(index_on_tree));
+        return (1<<(H+1-std::bit_width<uint>(index_on_tree)))*(1+index_on_tree-std::bit_floor<uint>(index_on_tree));
     }
 
     /// @brief 遅延情報の伝播を行う
@@ -139,7 +141,7 @@ struct LazySegTree{
     template<class Visitor> void for_each_range_node(int L, int R, Visitor visit)const{
         int leaf = L+(1<<H);
         const uint length = R-L;
-        if (has_single_bit(length) && (L&(length-1)) == 0) {
+        if (std::has_single_bit(length) && (L&(length-1)) == 0) {
             visit(leaf>>std::countr_zero(length));
             return;
         }
@@ -151,12 +153,12 @@ struct LazySegTree{
         // 左側は小さいブロックから、右側は大きいブロックから辿ると、
         // 両方とも区間の左から右の順に列挙できる。
         for (uint remaining = mid-L; remaining; remaining &= remaining-1) {
-            const int level = countr_zero(remaining);
+            const int level = std::countr_zero(remaining);
             visit(leaf >> level);
             leaf += remaining&-remaining;
         }
         for (uint remaining = R-mid; remaining;) {
-            const int level = bit_width(remaining) - 1;
+            const int level = std::bit_width(remaining) - 1;
             const int block = 1 << level;
             visit(leaf >> level);
             leaf += block;
@@ -257,7 +259,7 @@ struct LazySegTree{
     /// @note 判定関数Gは、区間を広げていったときにfalse,false,false,...false,true,true,true...のように、falseが続いた後にtrueが続くものでなければならない。 
     /// @param L 左端
     /// @param G 判定関数...boolを返す。引数としてTを受け取るが、これはT.range_get(L, t)が入り、これに関する条件式を自分で関数内に記述することで、このようなtの最小が求まる。
-    int min_right(int L, const function<bool(T)> &G){
+    int min_right(int L, const std::function<bool(T)> &G){
 #ifdef DEBUG_a1073741824
         if (L >= max_capacity || L < 0){assert(false);}
 #endif
@@ -294,7 +296,7 @@ struct LazySegTree{
     /// @note 判定関数Gは、区間を広げていったときにfalse,false,false,...false,true,true,true...のように、falseが続いた後にtrueが続くものでなければならない。 
     /// @param L 左端
     /// @param G 判定関数...boolを返す。引数としてTを受け取るが、これはT.range_get(t, R)が入り、これに関する条件式を自分で関数内に記述することで、このようなtの最小が求まる。
-    int max_left(int R, const function<bool(T)> &G){
+    int max_left(int R, const std::function<bool(T)> &G){
 #ifdef DEBUG_a1073741824
         if (R > max_capacity || R < 0){assert(false);}
 #endif
@@ -338,4 +340,5 @@ struct LazySegTree{
     }
 };
 
+}
 #endif /* SEG_TREE__LAZY_HPP_ */

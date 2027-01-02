@@ -2,10 +2,12 @@
 #ifndef DOUBLY_LINKED_LIST_HPP_
 #define DOUBLY_LINKED_LIST_HPP_
 
+#include <cstddef>
+#include <error_output.hpp>
+#include <iterator>
 #include <list.hpp>
-#include <iostream>
-#include <cassert>
-using namespace std;
+
+namespace a1073741824{
 
 /// @brief 双方向連結リスト
 /// @tparam T 
@@ -20,7 +22,7 @@ struct DoublyLinkedList{
 
     private: LinkedListNode* front;//先頭
     private: LinkedListNode* back;//末尾の一個次
-    private: size_t sz;
+    private: std::size_t sz;
 
     public:
 
@@ -36,7 +38,7 @@ struct DoublyLinkedList{
     /// @brief 双方向イテレーター
     struct iterator{
         // イテレータの型定義
-        using difference_type = ptrdiff_t;
+        using difference_type = std::ptrdiff_t;
         using value_type = T;
         using pointer = T*;
         using reference = T&;
@@ -49,8 +51,7 @@ struct DoublyLinkedList{
         T& operator*() const{
 #ifdef DEBUG_a1073741824
             if (LLN == nullptr || LLN->next == nullptr){
-                cerr << "Getting Element of end() iterator" << endl;
-                assert(false);
+                log_error("Getting Element of end() iterator");
             }
 #endif
             return LLN->val;
@@ -62,8 +63,7 @@ struct DoublyLinkedList{
         iterator& operator++(){
 #ifdef DEBUG_a1073741824
             if (LLN->next == nullptr){
-                cerr << "Index Out Of Bounds(iterator access)" << endl;
-                assert(false);
+                log_error("Index Out Of Bounds(iterator access)");
             }
 #endif
             LLN = LLN->next;
@@ -78,8 +78,7 @@ struct DoublyLinkedList{
         iterator& operator--(){
 #ifdef DEBUG_a1073741824
             if (LLN->prev == nullptr){
-                cerr << "Index Out Of Bounds(iterator access)" << endl;
-                assert(false);
+                log_error("Index Out Of Bounds(iterator access)");
             }
 #endif
             LLN = LLN->prev;
@@ -99,8 +98,7 @@ struct DoublyLinkedList{
             for (int i = 0; i < amount; i++){
 #ifdef DEBUG_a1073741824
                 if (LLN->next == nullptr){
-                    cerr << "Index Out Of Bounds(iterator access)" << endl;
-                    assert(false);
+                    log_error("Index Out Of Bounds(iterator access)");
                 }
 #endif
                 LLN = LLN->next;
@@ -120,8 +118,7 @@ struct DoublyLinkedList{
             for (int i = 0; i < amount; i++){
 #ifdef DEBUG_a1073741824
                 if (LLN->prev == nullptr){
-                    cerr << "Index Out Of Bounds(iterator access)" << endl;
-                    assert(false);
+                    log_error("Index Out Of Bounds(iterator access)");
                 }
 #endif
                 LLN = LLN->prev;
@@ -192,7 +189,7 @@ struct DoublyLinkedList{
     }
 };
 
-
+}
 
 
 #endif /* DOUBLY_LINKED_LIST_HPP_ */

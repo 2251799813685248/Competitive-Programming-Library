@@ -2,15 +2,17 @@
 #ifndef PERSISTENT_ARRAY_HPP_
 #define PERSISTENT_ARRAY_HPP_
 
-#include <iostream>
+#include <cstddef>
+#include <initializer_list>
+#include <iterator>
+#include <error_output.hpp>
 #include <list.hpp>
-#include <array>
-#include <cassert>
+#include <array.hpp>
 
-using namespace std;
+
+namespace a1073741824{
 
 using ll = long long;
-
 
 /// @brief 固定長永続配列
 /// @tparam T 
@@ -31,8 +33,7 @@ struct PersistentArray{
     PersistentArray(const int &sz, const T &init_val){
 #ifdef DEBUG_a1073741824
         if (sz >= 134217728){
-            cerr << "Too Large Size" << endl;
-            assert(false);
+            log_error("Too Large Size");
         }
 #endif
         max_size = sz;
@@ -61,7 +62,7 @@ struct PersistentArray{
         max_size = 0;
     }
 
-    PersistentArray(initializer_list<T> _init): PersistentArray(list<T>(_init)){};
+    PersistentArray(std::initializer_list<T> _init): PersistentArray(list<T>(_init)){};
 
     PersistentArray clone(){
         return PersistentArray(this);
@@ -105,7 +106,7 @@ struct PersistentArray{
     /// @brief ランダムアクセスイテレーター
     struct iterator{
         // イテレータの型定義
-        using difference_type = ptrdiff_t;
+        using difference_type = std::ptrdiff_t;
         using value_type = T;
         using pointer = T*;
         using reference = T&;
@@ -116,8 +117,7 @@ struct PersistentArray{
         iterator(const PersistentArray* __pa, const int &__idx): pa(__pa), idx(__idx){
 #ifdef DEBUG_a1073741824
             if (idx < 0 || idx > pa->max_size){
-                cerr << "Index Out Of Bounds(iterator access)" << endl;
-                assert(false);
+                log_error("Index Out Of Bounds(iterator access)");
             }
 #endif
         }
@@ -125,14 +125,12 @@ struct PersistentArray{
         T& operator*() const{
 #ifdef DEBUG_a1073741824
             if (idx < 0 || idx > pa->max_size){
-                cerr << "Index Out Of Bounds(iterator access)" << endl;
-                assert(false);
+                log_error("Index Out Of Bounds(iterator access)");
             }
 #endif
 #ifdef DEBUG_a1073741824
             if (idx == pa->max_size){
-                cerr << "Getting Element of end() iterator" << endl;
-                assert(false);
+                log_error("Getting Element of end() iterator");
             }
 #endif
             return pa->get(idx);
@@ -153,8 +151,7 @@ struct PersistentArray{
             idx++;
 #ifdef DEBUG_a1073741824
             if (idx < 0 || idx > pa->max_size){
-                cerr << "Index Out Of Bounds(iterator access)" << endl;
-                assert(false);
+                log_error("Index Out Of Bounds(iterator access)");
             }
 #endif
             return *this;
@@ -169,7 +166,7 @@ struct PersistentArray{
             idx--;
 #ifdef DEBUG_a1073741824
             if (idx < 0 || idx > pa->max_size){
-                cerr << "Index Out Of Bounds(iterator access)" << endl;
+                out_stderr.printflush("Index Out Of Bounds(iterator access)");
             }
 #endif
             return *this;
@@ -184,8 +181,7 @@ struct PersistentArray{
             idx += amount;
 #ifdef DEBUG_a1073741824
             if (idx < 0 || idx > pa->max_size){
-                cerr << "Index Out Of Bounds(iterator access)" << endl;
-                assert(false);
+                log_error("Index Out Of Bounds(iterator access)");
             }
 #endif
             return *this;
@@ -200,8 +196,7 @@ struct PersistentArray{
             idx -= amount;
 #ifdef DEBUG_a1073741824
             if (idx < 0 || idx > pa->max_size){
-                cerr << "Index Out Of Bounds(iterator access)" << endl;
-                assert(false);
+                log_error("Index Out Of Bounds(iterator access)");
             }
 #endif
             return *this;
@@ -233,8 +228,7 @@ struct PersistentArray{
     const T& get(const int idx) const {
 #ifdef DEBUG_a1073741824
         if (idx >= max_size || idx < 0){
-            cerr << "IndexError: index out of range" << endl;
-            assert(false);
+            log_error("IndexError: index out of range");
         }
 #endif
         parrnode* tracking_node = root;
@@ -251,8 +245,7 @@ struct PersistentArray{
     T& getref(const int idx){
 #ifdef DEBUG_a1073741824
         if (idx >= max_size || idx < 0){
-            cerr << "IndexError: index out of range" << endl;
-            assert(false);
+            log_error("IndexError: index out of range");
         }
 #endif
         parrnode* tracking_node_1 = root;
@@ -273,8 +266,7 @@ struct PersistentArray{
     void write(const int idx, const T &value){
 #ifdef DEBUG_a1073741824
         if (idx >= max_size || idx < 0){
-            cerr << "Index Error: index out of range" << endl;
-            assert(false);
+            log_error("Index Error: index out of range");
         }
 #endif
         parrnode* tracking_node_1 = root;
@@ -296,5 +288,5 @@ struct PersistentArray{
 
 
 
-
+}
 #endif /* PERSISTENT_ARRAY_HPP_ */

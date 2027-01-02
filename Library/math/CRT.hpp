@@ -3,22 +3,25 @@
 #define CRT_HPP_
 
 
-#include <fastio.hpp>
-#include <array>
+#include <iterator>
+#include <numeric>
+#include <error_output.hpp>
+#include <array.hpp>
 #include <cmath>
 #include <list.hpp>
 #include <math_functions.hpp>
 
-using namespace std;
+namespace a1073741824{
+
 using ll = long long;
 using ld = long double;
 using ull = unsigned long long;
 #ifdef BOOST_VERSION
 using bll = boost::multiprecision::cpp_int;
 #endif
-#ifndef LEN_DEFINED
-#define LEN_DEFINED
-template<typename T> inline constexpr ll len(const T& A){return ssize(A);}
+#ifndef CPL_LEN_DEFINED
+#define CPL_LEN_DEFINED
+template<typename T> inline constexpr ll len(const T& A){return std::ssize(A);}
 #endif
 
 // Garnerのアルゴリズムで元の数を復元する。すべての法同士が互いに素である必要がある。解のうち最小の非負整数が返る。
@@ -71,6 +74,7 @@ template<typename T> constexpr T crt_relatively_prime(const list<T>& r, const li
 }
 
 template<typename T> inline constexpr T internal_arrange_mod(T m1, T m2, T g){
+    using std::gcd;
     g = gcd(g, m2/g);
     T temp = m1;
     do{
@@ -83,6 +87,7 @@ template<typename T> inline constexpr T internal_arrange_mod(T m1, T m2, T g){
 // Garnerのアルゴリズムで元の数を復元する。存在しなければ-1が返り、存在するならばありうるもののうち、最小の非負整数が返る。
 //modの最小公倍数も求まる。
 template<typename T> constexpr array<T, 2> crt(list<T> r, list<T> m){
+    using std::gcd;
     int N = len(r);
 #ifdef DEBUG_a1073741824
     if (N != len(m)){log_error("ValueError: len(r) must be equal len(m)");}
@@ -107,6 +112,7 @@ template<typename T> constexpr array<T, 2> crt(list<T> r, list<T> m){
 // Garnerのアルゴリズムで元の数を復元する。存在しなければ-1が返り、存在するならばありうるもののうち、最小の非負整数%MODが返る。
 //modの最小公倍数も求まる。
 template<typename T> constexpr array<T, 2> crt(list<T> r, list<T> m, T MOD){
+    using std::gcd;
     int N = len(r);
 #ifdef DEBUG_a1073741824
     if (N != len(m)){log_error("ValueError: len(r) must be equal len(m)");}
@@ -129,5 +135,6 @@ template<typename T> constexpr array<T, 2> crt(list<T> r, list<T> m, T MOD){
     return {crt_relatively_prime<T>(r, m, MOD), prod};
 }
 
+}
 
 #endif /* CRT_HPP_ */

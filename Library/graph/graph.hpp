@@ -3,7 +3,7 @@
 #define GRAPH__HPP_
 
 #include <algorithm>
-#include <array>
+#include <array.hpp>
 #include <cmath>
 #include <deque2.hpp>
 #include <priority_deque.hpp>
@@ -11,7 +11,9 @@
 #include <list.hpp>
 #include <utility>
 #define vall(A) A.begin(), A.end()
-using namespace std;
+
+namespace a1073741824{
+
 using ll = long long;
 using pii = array<int,2>;
 using pll = array<ll,2>;
@@ -121,7 +123,7 @@ struct NoWeightGraph {
 
     // サイクルがあるかを判定し、あるならば一つ見つけて復元する。もしサイクルがなければ全て空のリストが返ってくる。
     //  {頂点番号, 辺番号}
-    pair<list<int>, list<int>> cycle_detection() {
+    std::pair<list<int>, list<int>> cycle_detection() {
         list<bool> used(N), visiting(N);
         list<int> origin(N, -1);  // ある頂点に到達したとき、何のidの辺を通過して侵入したか。
         deque2<int> q;
@@ -185,9 +187,9 @@ struct NoWeightGraph {
                     visiting[now] = false;
                 }
                 cycle_vertex.append(start);
-                reverse(vall(cycle_vertex));
-                reverse(vall(cycle_edge_id));
-                return make_pair(cycle_vertex, cycle_edge_id);
+                cycle_vertex.reverse();
+                cycle_edge_id.reverse();
+                return std::make_pair(cycle_vertex, cycle_edge_id);
             }
         }
         return {{}, {}};
@@ -347,7 +349,7 @@ struct WeightedGraph {
         }
 
         while (!pQ.empty()) {
-            auto [dist, now] = pQ.pop_min();
+            const auto [dist, now] = pQ.pop_min();
             if (visited[now]) {
                 continue;
             }
@@ -363,5 +365,7 @@ struct WeightedGraph {
         return D;
     }
 };
+
+}
 
 #endif /* GRAPH__HPP_ */

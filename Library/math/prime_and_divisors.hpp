@@ -2,13 +2,16 @@
 #ifndef PRIME_AND_DIVISORS_HPP_
 #define PRIME_AND_DIVISORS_HPP_
 
-#include <array>
+#include <cmath>
+#include <array.hpp>
 #include <list.hpp>
 #include <math_functions.hpp>
 #include <algorithm>
 #include <cassert>
 #include <numeric>
-using namespace std;
+
+namespace a1073741824{
+
 using ll = long long;
 using ulll = __uint128_t;
 using pll = array<ll,2>;
@@ -86,7 +89,7 @@ template<typename T> constexpr list<T> enumerate_divisor(const list<array<T,2>>&
             }
         }
     }
-    sort(vall(d));
+    std::sort(d.begin(), d.end());
     return d;
 }
 
@@ -297,7 +300,7 @@ template<typename T> constexpr list<array<T, 2>> Pollard_rho(T N){
                 if (n == 1){next_loop = true; break;}
                 continue;
             }
-            T blocksize = sqrt(sqrt(sqrt(n)));
+            T blocksize = std::sqrt(std::sqrt(std::sqrt(n)));
             for (T c = 1; c <= n; c++){
                 T y = (0b1010110101101011110011ull^c^n)%n;
                 T r = 1;
@@ -316,7 +319,7 @@ template<typename T> constexpr list<array<T, 2>> Pollard_rho(T N){
                         q = q*(y >= x ? (y-x) : (x-y))%n;
                         if (k_mod_blocksize == blocksize){
                             k_mod_blocksize -= blocksize;
-                            T g = gcd(q,n);
+                            T g = std::gcd(q,n);
                             if (g > 1){
                                 if (g != n){
                                     dq.append(g);
@@ -329,7 +332,7 @@ template<typename T> constexpr list<array<T, 2>> Pollard_rho(T N){
                                     for (int i = 0; i < blocksize; i++){
                                         y = y*y%n+c; if (y >= n){ y -= n;}
                                         q = q*(y >= x ? (y-x) : (x-y))%n;
-                                        g = gcd(q,n);
+                                        g = std::gcd(q,n);
                                         if (g > 1){
                                             if (g != n){
                                                 dq.append(g);
@@ -347,7 +350,7 @@ template<typename T> constexpr list<array<T, 2>> Pollard_rho(T N){
                         }
                     }
                     if (next_loop || next_loop_inner) break;
-                    q_old = gcd(q,n);
+                    q_old = std::gcd(q,n);
                     if (q_old > 1){
                         if (q_old != n){
                             dq.append(q_old);
@@ -366,7 +369,7 @@ template<typename T> constexpr list<array<T, 2>> Pollard_rho(T N){
             res.append(n);
         }
     }
-    sort(res.begin(), res.end());
+    std::sort(res.begin(), res.end());
     list<array<T,2>> res2;
     for (ull l = 0, r = 0, sz = res.size(); l < sz;){
         while (r < sz && res[l] == res[r]){
@@ -396,7 +399,7 @@ template<> constexpr list<pull> Pollard_rho(ull N){
                 continue;
             }
             Montgomery64 mg(n);
-            int blocksize = max<int>(1, pow(n, 0.125));
+            int blocksize = std::max<int>(1, std::pow(n, 0.125));
             for (ull c = 1; c <= n; c++){
                 ull reduced_c = mg.reduce(c*(ulll)mg.r2);
                 ull y = (0b1010110101101011110011ull^c^n)%n; y = mg.reduce(y*(ulll)mg.r2);
@@ -416,7 +419,7 @@ template<> constexpr list<pull> Pollard_rho(ull N){
                         q = mg.reduce(q*(y >= x ? (ulll)(y-x) : (ulll)(x-y)));
                         if (k_mod_blocksize == blocksize){
                             k_mod_blocksize -= blocksize;
-                            ull g = gcd(mg.reduce(q),n);
+                            ull g = std::gcd(mg.reduce(q),n);
                             if (g > 1){
                                 if (g != n){
                                     dq.append(g);
@@ -429,7 +432,7 @@ template<> constexpr list<pull> Pollard_rho(ull N){
                                     for (int i = 0; i < blocksize; i++){
                                         y = mg.reduce(y*(ulll)y)+reduced_c; if (y >= n){ y -= n;}
                                         q = mg.reduce(q*(y >= x ? (ulll)(y-x) : (ulll)(x-y)));
-                                        g = gcd(mg.reduce(q),n);
+                                        g = std::gcd(mg.reduce(q),n);
                                         if (g > 1){
                                             if (g != n){
                                                 dq.append(g);
@@ -447,7 +450,7 @@ template<> constexpr list<pull> Pollard_rho(ull N){
                         }
                     }
                     if (next_loop || next_loop_inner) break;
-                    q_old = gcd(mg.reduce(q),n);
+                    q_old = std::gcd(mg.reduce(q),n);
                     if (q_old > 1){
                         if (q_old != n){
                             dq.append(q_old);
@@ -466,7 +469,7 @@ template<> constexpr list<pull> Pollard_rho(ull N){
             res.append(n);
         }
     }
-    sort(res.begin(), res.end());
+    std::sort(res.begin(), res.end());
     list<pull> res2;
     for (int l = 0, r = 0, sz = res.size(); l < sz;){
         while (r < sz && res[l] == res[r]){
@@ -546,6 +549,8 @@ constexpr ull primitive_root(ull P){
         }
         if (ok) return r;
     }
+}
+
 }
 
 #endif /* PRIME_AND_DIVISORS_HPP_ */

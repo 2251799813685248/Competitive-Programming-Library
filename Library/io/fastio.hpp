@@ -2,7 +2,8 @@
 #ifndef FASTIO__HPP_
 #define FASTIO__HPP_
 
-#include <array>
+#include <array.hpp>
+#include <error_output.hpp>
 #include <bit>
 #include <cstdio>
 #include <tuple>
@@ -10,6 +11,8 @@
 #include <cstring>
 #include <cstdint>
 #include <charconv>
+
+namespace a1073741824{
 
 // C++20. Integer input must fit the destination type. For modint input, the
 // magnitude must fit uint64_t; negative values are reduced modulo the modulus.
@@ -35,19 +38,19 @@ template<class T> constexpr auto modulus() {
     if constexpr (requires { T::mod_value; }) return T::mod_value;
     else return T::mod();
 }
-template<class T> concept indexed_range = requires(T& x) { std::size(x); x[0]; };
+template<class T> concept indexed_range = requires(T& x) { x.size(); x[0]; };
 template<class T> concept tuple_like = requires { std::tuple_size<T>::value; };
 template<class> inline constexpr bool unsupported = false;
 inline constexpr auto digit_pairs = [] {
-    std::array<char, 200> result{};
-    for (int i = 0; i < 100; ++i) {
+    array<char, 200> result{};
+    for (int i = 0; i < 100; ++i){
         result[2*i] = char('0'+i/10);
         result[2*i+1] = char('0'+i%10);
     }
     return result;
 }();
 inline constexpr auto digit_quads = [] {
-    std::array<std::array<char,4>,10000> result{};
+    array<array<char,4>,10000> result{};
     for (unsigned i = 0; i < 10000; ++i) {
         result[i] = {char('0'+i/1000),char('0'+i/100%10),
                      char('0'+i/10%10),char('0'+i%10)};
@@ -105,7 +108,7 @@ class __temp_string{
     void extend(int new_size){
         max_sz_ = new_size;
         auto B = static_cast<char*>(::operator new(new_size*sizeof(char)));
-        if (sz_ > 0){memcpy(B, A, sz_*sizeof(char));}
+        if (sz_ > 0){std::memcpy(B, A, sz_*sizeof(char));}
         ::operator delete(A);
         A = B;
     }
@@ -226,13 +229,13 @@ class BasicInput {
             const auto result = std::from_chars(first,last,value);
             return result.ec == std::errc{} && result.ptr == last;
         } else if constexpr (detail::indexed_range<T>) {
-            const auto n = std::size(value);
-            if constexpr (requires { std::data(value); }) {
-                auto* data = std::data(value);
-                for (decltype(std::size(value)) i = 0; i < n; ++i)
+            const auto n = value.size();
+            if constexpr (requires { value.data(); }) {
+                auto* data = value.data();
+                for (decltype(value.size()) i = 0; i < n; ++i)
                     if (!read_one(data[i])) return false;
             } else {
-                for (decltype(std::size(value)) i = 0; i < n; ++i)
+                for (decltype(value.size()) i = 0; i < n; ++i)
                     if (!read_one(value[i])) return false;
             }
             return true;
@@ -244,10 +247,10 @@ class BasicInput {
         }
     }
 public:
-    explicit BasicInput(FILE* file = stdin) : file_(file) {}
+    explicit BasicInput(std::FILE* file = stdin) : file_(file) {}
     BasicInput(const BasicInput&) = delete;
     BasicInput& operator=(const BasicInput&) = delete;
-    void set_file(FILE* file){file_ = file;}
+    void set_file(std::FILE* file){file_ = file;}
 
     template<class... T> bool read(T&... values) {
         if (!good_) return false;
@@ -366,19 +369,19 @@ class BasicOutput {
             if (result.ec != std::errc{}) return false;
             return bytes(text,static_cast<std::size_t>(result.ptr-text));
         } else if constexpr (detail::indexed_range<const T>) {
-            const auto n = std::size(value);
+            const auto n = value.size();
             using Element = std::remove_cvref_t<decltype(value[0])>;
             if constexpr (detail::indexed_range<Element> || detail::tuple_like<Element>){
-                for (decltype(std::size(value)) i = 0; i < n; ++i) {
+                for (decltype(value.size()) i = 0; i < n; ++i) {
                     if (i != 0 && !put('\n')) return false;
                     if (!write_one(value[i])) return false;
                 }
                 return true;
             }
-            if constexpr (BufferSize >= 32 && detail::output32<Element> && requires { std::data(value); }) {
-                const auto* data = std::data(value);
+            if constexpr (BufferSize >= 32 && detail::output32<Element> && requires { value.data(); }) {
+                const auto* data = value.data();
                 char* p = buffer_+size_;
-                for (decltype(std::size(value)) i = 0; i < n; ++i) {
+                for (decltype(value.size()) i = 0; i < n; ++i) {
                     if (buffer_+BufferSize-p < 12) {
                         size_ = static_cast<std::size_t>(p-buffer_);
                         if (!drain()) return false;
@@ -390,7 +393,7 @@ class BasicOutput {
                 size_ = static_cast<std::size_t>(p-buffer_);
                 return true;
             }
-            for (decltype(std::size(value)) i = 0; i < n; ++i) {
+            for (decltype(value.size()) i = 0; i < n; ++i) {
                 if (i != 0 && !put(' ')) return false;
                 if (!write_one(value[i])) return false;
             }
@@ -410,7 +413,7 @@ public:
     BasicOutput(const BasicOutput&) = delete;
     BasicOutput& operator=(const BasicOutput&) = delete;
     ~BasicOutput() { flush(); }
-    void set_file(FILE* file){file_ = file;}
+    void set_file(std::FILE* file){file_ = file;}
     void set_precision(int p){floating_point_precision = p;}
 
     // write concatenates its arguments; print separates them with spaces and
@@ -446,22 +449,6 @@ using Input = fastio::BasicInput<1<<20>;
 using Output = fastio::BasicOutput<1<<20>;
 #define cin do_not_use_cin
 #define cout do_not_use_cout
-#ifdef DEBUG_a1073741824
-#ifndef ERR_LOG_a1073741824
-#define ERR_LOG_a1073741824
-inline Output errlog(stderr);
-#endif
-#endif
 
-
-
-template<class... T> void log_error(const T&... values){
-#ifndef DEBUG_a1073741824 
-    return;
-#else
-    errlog.printflush(values...);
-    abort();
-#endif
 }
-
 #endif /* FASTIO__HPP_ */

@@ -4,13 +4,15 @@
 
 #include <list.hpp>
 #include <algorithm>
-#include <array>
+#include <array.hpp>
 #include <cstring>
 #include <type_traits>
 #include <utility>
 
+
+namespace a1073741824{
+
 using ll = long long;
-using namespace std;
 
 template<typename T, bool allow_multiple_equivalent_key = false, int B = 768>
 class sorted_set{
@@ -348,4 +350,5 @@ public:
     int max_bucketsz_;
 };
 
+}
 #endif /* SORTED_SET__HPP_ */

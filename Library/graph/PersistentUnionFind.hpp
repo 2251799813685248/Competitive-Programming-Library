@@ -1,12 +1,11 @@
 #pragma once
-#ifndef UNION_FIND_HPP_
-#define UNION_FIND_HPP_
+#ifndef PERSISTENT_UNION_FIND_HPP_
+#define PERSISTENT_UNION_FIND_HPP_
 
 #include <list.hpp>
 #include <PersistentArray.hpp>
-using namespace std;
 
-
+namespace a1073741824{
 
 //UnionFind.hpp
 /// @brief UnionFind木
@@ -72,7 +71,6 @@ struct PersistentUnionFind{
 
 };
 
+}
 
-
-
-#endif /* UNION_FIND_HPP_ */
+#endif /* PERSISTENT_UNION_FIND_HPP_ */

@@ -201,7 +201,7 @@ template<class Integer> void print(const std::optional<Integer>& value) {
     if constexpr (std::is_same_v<Integer, __int128>) {
         unsigned __int128 magnitude = static_cast<unsigned __int128>(*value);
         if (*value < 0) { std::cout << '-'; magnitude = 0 - magnitude; }
-        std::string digits;
+        string2 digits;
         do { digits += char('0' + magnitude % 10); magnitude /= 10; } while (magnitude);
         std::reverse(digits.begin(), digits.end());
         std::cout << digits;

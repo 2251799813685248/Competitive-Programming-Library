@@ -2,14 +2,20 @@
 #ifndef WAVELET_MATRIX_HPP_
 #define WAVELET_MATRIX_HPP_
 
+#include <algorithm>
+#include <cstddef>
+#include <deque>
+#include <string>
+#include <utility>
 #include <cassert>
-#include <deque2.hpp>
-#include <iostream>
+#include <error_output.hpp>
 #include <list.hpp>
+
+namespace a1073741824{
+
 using ll = long long;
 using ull = unsigned long long;
 using uint = unsigned int;
-using namespace std;
 
 /// @brief 完備辞書
 struct FullyIndexableDictionary{
@@ -19,7 +25,7 @@ struct FullyIndexableDictionary{
     uint* zero_per_64;
 
     bool initialized = false;//初期化されたかを保持しておく
-    size_t length;
+    std::size_t length;
 
     /// @brief listを渡して直接初期化して構築
     /// @tparam INTEGER int,bool,longなどのboolにキャストできるもの
@@ -36,7 +42,7 @@ struct FullyIndexableDictionary{
         data = new ull[targetsize>>6];
         largeblock = new uint[(targetsize>>6)+1];
 
-        for (size_t i = 0; i < (targetsize>>6); i++){
+        for (std::size_t i = 0; i < (targetsize>>6); i++){
             data[i] = 0;
             for (int j = 0; j < 64; j++){
                 if (init[(i<<6)+j]) data[i] += (1<<j);
@@ -51,24 +57,24 @@ struct FullyIndexableDictionary{
         largeblock[targetsize>>6] = __builtin_popcountll(data[(targetsize>>6)-1]);
 
         ull ocnt = 0, zcnt = 0;
-        for (size_t i = 0; i < targetsize; i++){
+        for (std::size_t i = 0; i < targetsize; i++){
             ocnt += __builtin_popcountll(data[i]);
         }
         zcnt = length-ocnt;
 
         one_per_64 = new uint[1+((ocnt+63)>>6)];
-        for (size_t i = 0; i <= (ocnt+63)>>6; i++){
+        for (std::size_t i = 0; i <= (ocnt+63)>>6; i++){
             one_per_64[i] = 0;
         }
         one_per_64[(ocnt+63)>>6] = length-1;
         zero_per_64 = new uint[1+((zcnt+63)>>6)];
-        for (size_t i = 0; i <= (zcnt+63)>>6; i++){
+        for (std::size_t i = 0; i <= (zcnt+63)>>6; i++){
             zero_per_64[i] = 0;
         }
         zero_per_64[(zcnt+63)>>6] = length-1;
         ocnt = 0;
         zcnt = 0;
-        for (size_t i = 0; i < targetsize; i++){
+        for (std::size_t i = 0; i < targetsize; i++){
             for (int j = 0; j < 64; j++){
                 if (data[i] & (1ull<<j)){
                     if ((ocnt & 63) == 0){
@@ -87,14 +93,14 @@ struct FullyIndexableDictionary{
     /// @brief 要素数のみを指定してすべての要素を0として構築。初期化はされていないので、まだ変更可能
     /// @attention 初期化関数を呼ぶまで使えない
     /// @param N 
-    FullyIndexableDictionary(size_t N){
+    FullyIndexableDictionary(std::size_t N){
         length = N;
         data = new ull[(N+63)>>6];
         largeblock = new uint[(N+127)>>6];
-        for (size_t i = 0; i < ((N+63)>>6); i++){
+        for (std::size_t i = 0; i < ((N+63)>>6); i++){
             data[i] = 0;
         }
-        for (size_t i = 0; i < ((N+127)>>6); i++){
+        for (std::size_t i = 0; i < ((N+127)>>6); i++){
             largeblock[i] = 0;
         }
     }
@@ -119,30 +125,30 @@ struct FullyIndexableDictionary{
         if (initialized){return;}
         initialized = true;
         ull datasize = (length+63)>>6;
-        for (size_t i = 1; i < datasize; i++){
+        for (std::size_t i = 1; i < datasize; i++){
             largeblock[i] = __builtin_popcountll(data[i-1])+largeblock[i-1];
         }
         largeblock[datasize] = largeblock[datasize-1]+__builtin_popcountll(data[datasize-1]);
 
         ull ocnt = 0, zcnt = 0;
-        for (size_t i = 0; i < datasize; i++){
+        for (std::size_t i = 0; i < datasize; i++){
             ocnt += __builtin_popcountll(data[i]);
         }
         zcnt = length-ocnt;
 
         one_per_64 = new uint[1+((ocnt+63)>>6)];
-        for (size_t i = 0; i < (ocnt+63)>>6; i++){
+        for (std::size_t i = 0; i < (ocnt+63)>>6; i++){
             one_per_64[i] = 0;
         }
         one_per_64[(ocnt+63)>>6] = length-1;
         zero_per_64 = new uint[1+((zcnt+63)>>6)];
-        for (size_t i = 0; i < (zcnt+63)>>6; i++){
+        for (std::size_t i = 0; i < (zcnt+63)>>6; i++){
             zero_per_64[i] = 0;
         }
         zero_per_64[(zcnt+63)>>6] = length-1;
         ocnt = 0;
         zcnt = 0;
-        for (size_t i = 0; i < datasize; i++){
+        for (std::size_t i = 0; i < datasize; i++){
             for (int j = 0; j < 64; j++){
                 if (data[i] & (1ull<<j)){
                     if ((ocnt & 63) == 0){
@@ -171,7 +177,7 @@ struct FullyIndexableDictionary{
 #endif
         return data[idx>>6] & (1ull<<(idx & 63));
     }
-    inline size_t size(){
+    inline std::size_t size(){
         return length;
     }
 
@@ -224,8 +230,7 @@ struct FullyIndexableDictionary{
     int select_1(const ull k){
 #ifdef DEBUG_a1073741824
         if (!initialized){
-            cerr<<"Not Initialized"<<endl;
-            assert(false);
+            log_error("Not Initialized");
         }
 #endif
         if (k >= largeblock[(length+63)>>6]){
@@ -249,8 +254,7 @@ struct FullyIndexableDictionary{
     int select_0(const ull k){
 #ifdef DEBUG_a1073741824
         if (!initialized){
-            cerr<<"Not Initialized"<<endl;
-            assert(false);
+            log_error("Not Initialized");
         }
 #endif
         if (k >= length-largeblock[(length+63)>>6]){
@@ -276,21 +280,21 @@ template<typename INTEGER>
 struct WaveletMatrix{
     list<FullyIndexableDictionary> M;
     list<uint> zcnt;
-    list<pair<INTEGER, uint>> first_appear;
-    size_t max_size;
+    list<std::pair<INTEGER, uint>> first_appear;
+    std::size_t max_size;
     int lbl;  //longest_bitlength
     const INTEGER e = static_cast<INTEGER>(1);
 
     WaveletMatrix(list<INTEGER> A){
         max_size = A.size();
-        lbl = 64-__builtin_clzll(max(e, *max_element(vall(A))));
+        lbl = 64-__builtin_clzll(std::max(e, *std::max_element(A.begin(), A.end())));
         M = list<FullyIndexableDictionary>(lbl);
         zcnt = list<uint>(lbl, 0);
         for (int i = lbl-1; i >= 0; i--){
-            deque2<INTEGER> B;  //0
-            deque2<INTEGER> C;  //1
+            std::deque<INTEGER> B;  //0
+            std::deque<INTEGER> C;  //1
             M[i] = FullyIndexableDictionary(max_size);
-            for (size_t j = 0; j < max_size; j++){
+            for (std::size_t j = 0; j < max_size; j++){
                 if (A[j] & (e<<i)){
                     M[i].write_1(j);
                     C.push_back(A[j]);
@@ -300,7 +304,7 @@ struct WaveletMatrix{
                 }
             }
             M[i].init();
-            size_t temp = 0;
+            std::size_t temp = 0;
             for (auto v : B){
                 A[temp] = v;
                 temp++;
@@ -310,20 +314,20 @@ struct WaveletMatrix{
                 temp++;
             }
         }
-        for (size_t i = 0; i < max_size;){
-            size_t j = i;
+        for (std::size_t i = 0; i < max_size;){
+            std::size_t j = i;
             while (j < max_size && A[i] == A[j]){
                 j++;
             }
             first_appear.append({A[i], i});
             i = j;
         }
-        sort(vall(first_appear));
+        std::sort(first_appear.begin(), first_appear.end());
     }
     WaveletMatrix(){
     }
 
-    inline size_t size(){
+    inline std::size_t size(){
         return max_size;
     }
 
@@ -333,9 +337,7 @@ struct WaveletMatrix{
     inline INTEGER access(uint idx){
 #ifdef DEBUG_a1073741824
         if (idx >= max_size){
-            cerr<<"Index Out of Bounds"<<endl;
-            cerr<<"Index must be less than or equal "+to_string((int)max_size-1)<<endl;
-            assert(false);
+            log_error("Index Out of Bounds\nIndex must be less than or equal", static_cast<int>(max_size) - 1);
         }
 #endif
         INTEGER r = 0;
@@ -363,16 +365,14 @@ struct WaveletMatrix{
     inline int rank(uint idx, const INTEGER val){
 #ifdef DEBUG_a1073741824
         if (idx > max_size){
-            cerr<<"Index Out of Bounds"<<endl;
-            cerr<<"Index must be less than or equal "+to_string((int)max_size)<<endl;
-            assert(false);
+            log_error("Index Out of Bounds\nIndex must be less than or equal", static_cast<int>(max_size));
         }
 #endif
         if (idx == 0){
             return 0;
         }
         int idx2 = idx-1;
-        auto tempitr = lower_bound(vall(first_appear), val, [](const pair<INTEGER, uint> a, const INTEGER b){ return a.first < b; });
+        auto tempitr = std::lower_bound(first_appear.begin(), first_appear.end(), val, [](const std::pair<INTEGER, uint> a, const INTEGER b){ return a.first < b; });
         if (tempitr == first_appear.end() || val != tempitr->first){
             return 0;
         }
@@ -405,7 +405,7 @@ struct WaveletMatrix{
     /// @param val 
     /// @return 
     inline int select(uint k, const INTEGER val){
-        auto tempitr = lower_bound(vall(first_appear), val, [](const pair<ull,ll> a, const ull b){return a.first < b;});
+        auto tempitr = std::lower_bound(first_appear.begin(), first_appear.end(), val, [](const std::pair<ull,ll> a, const ull b){return a.first < b;});
         if (tempitr == first_appear.end() || tempitr->first != val || k >= max_size){
             return -1;
         }
@@ -434,9 +434,7 @@ struct WaveletMatrix{
     inline INTEGER range_kth_min(uint l, uint r, uint k){
 #ifdef DEBUG_a1073741824
         if (l >= r || k >= r-l || r > max_size){
-            cerr<<"Invalid Range"<<endl;
-            cerr<<"l,r,k = "+to_string(l)+", "+to_string(r)+", "+to_string(k)<<endl;
-            assert(false);
+            log_error("Invalid Range\nl,r,k =", std::to_string(l) + ", " + std::to_string(r) + ", " + std::to_string(k));
         }
 #endif
         INTEGER ret_val = 0;
@@ -458,17 +456,14 @@ struct WaveletMatrix{
         }
         return ret_val;
     }
-    /// @brief 区間[l,
-    ///r)において、大きい方からk番目の値を求める。存在しない場合は例外が発生する
+    /// @brief 区間[l,r)において、大きい方からk番目の値を求める。存在しない場合は例外が発生する
     /// @param l
     /// @param r
     /// @param k 0-indexed
     inline INTEGER range_kth_max(uint l, uint r, uint k){
 #ifdef DEBUG_a1073741824
         if (l >= r || k >= r-l || r > max_size){
-            cerr<<"Invalid Range"<<endl;
-            cerr<<"l,r,k = "+to_string(l)+", "+to_string(r)+", "+to_string(k)<<endl;
-            assert(false);
+            log_error("Invalid Range\nl,r,k =", std::to_string(l) + ", " + std::to_string(r) + ", " + std::to_string(k));
         }
 #endif
         return range_kth_min(l, r, r-l-1-k);
@@ -484,9 +479,7 @@ struct WaveletMatrix{
         }
 #ifdef DEBUG_a1073741824
         if (r > max_size){
-            cerr<<"Invalid Range"<<endl;
-            cerr<<"l,r = "+to_string(l)+", "+to_string(r)<<endl;
-            assert(false);
+            log_error("Invalid Range\nl,r =", std::to_string(l) + ", " + std::to_string(r));
         }
 #endif
         r--;
@@ -547,4 +540,5 @@ struct WaveletMatrix{
     }
 };
 
+}
 #endif /* WAVELET_MATRIX_HPP_ */

@@ -2,14 +2,18 @@
 #ifndef INV_TABLE_HPP_
 #define INV_TABLE_HPP_
 
+#include <algorithm>
 #include <list.hpp>
 #include <cassert>
 #include <modint.hpp>
 #include <prime_and_divisors.hpp>
+
+namespace a1073741824{
+
 using uint = unsigned;
 using ull = unsigned long long;
 using ll = long long;
-using namespace std;
+
 
 /// @brief mod M上での階乗,逆元テーブルを保持する構造体
 /// @tparam M 
@@ -24,7 +28,7 @@ class mod_table{
 
     public:
     constexpr mod_table(const uint N_MAX__){
-        N_MAX = max(1u, N_MAX__);
+        N_MAX = std::max(1u, N_MAX__);
         invmodlist = list<mint>(N_MAX+1);
         factorialmodlist = list<mint>(N_MAX+1);
         factorialmodinvlist = list<mint>(N_MAX+1);
@@ -58,5 +62,7 @@ class mod_table{
     inline constexpr mint fact(mint x, mint default_value = 0) const {return fact(x.val, default_value);}
     inline constexpr mint factinv(mint x, mint default_value = 0) const {return factinv(x.val, default_value);}
 };
+
+}
 
 #endif /* INV_TABLE_HPP_ */

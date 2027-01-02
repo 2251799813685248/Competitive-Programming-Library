@@ -3,18 +3,28 @@
 #define LIST__HPP_
 
 #include <algorithm>
+#include <cstring>
+#include <iterator>
+#include <new>
+#include <type_traits>
+#include <utility>
 #include <functional>
-#include <fastio.hpp>
+#include <error_output.hpp>
+#include <utility2.hpp>
+#include <initializer_list>
+
+
+namespace a1073741824{
+
 using uint = unsigned int;
 using ll = long long;
-using namespace std;
 
-
-template<typename T> concept has_identity = requires (){T();};
-template<typename T> concept has_plus_operator = requires (T a, T b){a+b;};
-template<typename T> concept has_compare_operator = requires (T a, T b){a < b;};
-template<typename T> concept has_equal_operator = requires (T a, T b){a == b; a != b;};
-
+namespace list_requires{
+    template<typename T> concept has_identity = requires (){T();};
+    template<typename T> concept has_plus_operator = requires (T a, T b){a+b;};
+    template<typename T> concept has_compare_operator = requires (T a, T b){a < b;};
+    template<typename T> concept has_equal_operator = requires (T a, T b){a == b; a != b;};
+}
 
 /// @brief 動的配列
 template<typename T>
@@ -23,8 +33,8 @@ class list{
 
     using value_type = T;
 
-    constexpr list(): sz_(0), max_sz_(0), A(nullptr){}
-    constexpr list(uint sz): sz_(sz), max_sz_(sz){
+    inline constexpr list(): sz_(0), max_sz_(0), A(nullptr){}
+    inline constexpr list(uint sz): sz_(sz), max_sz_(sz){
         if (sz == 0){A = nullptr; return;}
 #ifdef DEBUG_a1073741824
         if (sz > 214748367){log_error("ValueError: too large or negative size");}
@@ -35,7 +45,7 @@ class list{
 #endif
         for (int i = 0; i < sz_; i++){new(&A[i]) T();}
     }
-    constexpr list(uint sz, T elem): sz_(sz), max_sz_(sz){
+    inline constexpr list(uint sz, T elem): sz_(sz), max_sz_(sz){
         if (sz == 0){A = nullptr; return;}
 #ifdef DEBUG_a1073741824
         if (sz > 2147483647){log_error("ValueError: too large or negative size");}
@@ -48,7 +58,7 @@ class list{
             new(&A[i]) T(elem);
         }
     }
-    constexpr list(initializer_list<T> init): sz_(init.size()), max_sz_(init.size()){
+    inline constexpr list(std::initializer_list<T> init): sz_(init.size()), max_sz_(init.size()){
         A = static_cast<T*>(::operator new(sizeof(T)*sz_));
 #ifdef DEBUG_a1073741824
         if (A == nullptr){log_error("MemoryError: failed to allocate memory");}
@@ -84,14 +94,14 @@ class list{
     //         }
     //     }
     // }
-    constexpr list(const list<T>& other): sz_(other.sz_), max_sz_(other.max_sz_){
+    inline constexpr list(const list<T>& other): sz_(other.sz_), max_sz_(other.max_sz_){
         A = static_cast<T*>(::operator new(sizeof(T)*max_sz_));
 #ifdef DEBUG_a1073741824
         if (A == nullptr){log_error("MemoryError: failed to allocate memory");}
 #endif
         if constexpr (std::is_trivially_copyable_v<T> && std::is_trivially_copy_constructible_v<T> && std::is_trivially_copy_assignable_v<T>){
             if (!std::is_constant_evaluated()){
-                memcpy(A, other.A, sz_*sizeof(T));
+                std::memcpy(A, other.A, sz_*sizeof(T));
                 return;
             }
         }
@@ -99,13 +109,13 @@ class list{
             new(&A[i]) T(other.A[i]);
         }
     }
-    constexpr list(list<T>&& other) noexcept : sz_(other.sz_), max_sz_(other.max_sz_){
+    inline constexpr list(list<T>&& other) noexcept : sz_(other.sz_), max_sz_(other.max_sz_){
         A = other.A;
         other.sz_ = 0;
         other.max_sz_ = 0;
         other.A = nullptr;
     }
-    constexpr ~list(){
+    inline constexpr ~list(){
         clear();
         ::operator delete(A);
     }
@@ -212,7 +222,7 @@ class list{
         A = static_cast<T*>(::operator new(sizeof(T)*max_sz_));
         if constexpr (std::is_trivially_copyable_v<T> && std::is_trivially_copy_constructible_v<T> && std::is_trivially_copy_assignable_v<T>){
             if (!std::is_constant_evaluated()){
-                memcpy(A, other.A, sz_*sizeof(T));
+                std::memcpy(A, other.A, sz_*sizeof(T));
                 return *this;
             }
         }
@@ -248,7 +258,7 @@ class list{
     }
     inline constexpr bool operator<(const list& other) const {
         int lcp_back = 0;
-        for (int i = 0, sz2 = min(sz_, other.sz_); i < sz2; i++){
+        for (int i = 0, sz2 = std::min(sz_, other.sz_); i < sz2; i++){
             if (A[i] != other.A[i]){break;}
             lcp_back++;
         }
@@ -259,7 +269,7 @@ class list{
     }
     inline constexpr bool operator<=(const list& other) const {
         int lcp_back = 0;
-        for (int i = 0, sz2 = min(sz_, other.sz_); i < sz2; i++){
+        for (int i = 0, sz2 = std::min(sz_, other.sz_); i < sz2; i++){
             if (A[i] != other.A[i]){break;}
             lcp_back++;
         }
@@ -349,14 +359,14 @@ class list{
         ::operator delete(A);
         A = B;
     }
-    template <input_or_output_iterator InputIterator> inline constexpr void assign(InputIterator first, InputIterator last){
+    template <std::input_or_output_iterator InputIterator> inline constexpr void assign(InputIterator first, InputIterator last){
         clear();
         reserve(last-first);
         while (first != last){append(*first); first++;}
     }
     inline constexpr void assign(uint n, const T& val){
         reserve(n);
-        for (int i = 0, limit = min<int>(n, sz_); i < limit; i++){A[i] = val;}
+        for (int i = 0, limit = std::min<int>(n, sz_); i < limit; i++){A[i] = val;}
         for (int i = sz_, limit = n; i < limit; i++){new(&A[i]) T(val);}
         for (int i = n; i < sz_; i++){A[i].~T();}
         sz_ = n;
@@ -389,7 +399,7 @@ class list{
             }
         }
         append(val);
-        for (int i = idx; i < sz_-1; i++){swap(A[i], A[sz_-1]);}
+        for (int i = idx; i < sz_-1; i++){std::swap(A[i], A[sz_-1]);}
         return pos;
     }
     /// @brief 指定された位置の直前に挿入する。戻り値なし
@@ -402,7 +412,7 @@ class list{
         reserve(sz_+endidx-startidx);
         for (int i = sz_-1, dx = endidx-startidx; i >= idx; i--){
             if (i+dx >= sz_){new(&A[i+dx]) T(std::move(A[i]));}
-            else{swap(A[i], A[i+dx]);}
+            else{std::swap(A[i], A[i+dx]);}
         }
         for (int i = idx, limit = idx+endidx-startidx; i < limit; i++){
             A[i] = *start;
@@ -482,32 +492,28 @@ class list{
     }
     inline constexpr T* data() {return A;}
     inline constexpr const T* data() const {return A;}
-    inline constexpr T sum() const requires has_plus_operator<T> && has_identity<T>{
+    inline constexpr T sum() const requires list_requires::has_plus_operator<T> && list_requires::has_identity<T>{
         auto res = T();
         for (int i = 0; i < sz_; i++){
             res += A[i];
         }
         return res;
     }
-    template<typename U> inline constexpr U sum(U init) const requires has_plus_operator<T>{
+    template<typename U> inline constexpr U sum(U init) const requires list_requires::has_plus_operator<T>{
         for (int i = 0; i < sz_; i++){
             init += A[i];
         }
         return init;
     }
-    inline constexpr void sort() requires has_compare_operator<T> {
-        std::sort(begin(), end());
+    inline constexpr void sort(bool reverse = false) requires list_requires::has_compare_operator<T> {
+        a1073741824::sort(A, sz_);
+        if (reverse){this->reverse();}
     }
-    inline constexpr void sort_reverse() requires has_compare_operator<T> {
-        std::sort(begin(), end(), std::move([](const T& a, const T& b){return b < a;}));
+    template<std::predicate<T, T> Compare> inline constexpr void sort(Compare compare_function){
+        a1073741824::sort(A, sz_, compare_function);
     }
-    inline constexpr void sort(const function<bool(T,T)>& f){
-        std::sort(begin(), end(), f);
-    }
-    inline constexpr void sort_and_unique(){sort(); erase(unique(begin(), end()), end());}
-    inline constexpr void reverse(){
-        std::reverse(begin(), end());
-    }
+    inline constexpr void sort_and_unique(){this->sort(); this->erase(std::unique(begin(), end()), end());}
+    inline constexpr void reverse(){std::reverse(begin(), end());}
     inline constexpr ll count(const T& val){
         ll res = 0;
         for (int i = 0; i < sz_; i++){res += A[i] == val;}
@@ -538,23 +544,24 @@ class list{
         }
         return res;
     }
-    inline constexpr void apply(const function<T(T)>& f){for (int i = 0; i < sz_; i++){A[i] = f(A[i]);}}
+    inline constexpr void apply(const std::function<T(T)>& f){for (int i = 0; i < sz_; i++){A[i] = f(A[i]);}}
     ///@brief リストをRLEする。{長さ, 値}のリストで返される。
-    inline constexpr list<pair<int, T>> RLE(){
-        list<pair<int, T>> res;
+    struct run_length_type{int len; T val;};
+    inline constexpr list<run_length_type> RLE(){
+        list<run_length_type> res;
         for (int l = 0, r = 0; l < sz_;){
             while (r < sz_ && A[l] == A[r]){
                 r++;
             }
-            res.append(make_pair(r-l, A[l]));
+            res.append({r-l, A[l]});
             l = r;
         }
         return res;
     }
     inline constexpr iterator lower_bound(const T& val) const requires has_compare_operator<T> {return std::lower_bound(begin(), end(), val);}
-    inline constexpr iterator lower_bound(const T& val, const function<bool(T,T)>& f) {return std::lower_bound(begin(), end(), val, f);}
+    inline constexpr iterator lower_bound(const T& val, const std::function<bool(T,T)>& f) {return std::lower_bound(begin(), end(), val, f);}
     inline constexpr iterator upper_bound(const T& val) const requires has_compare_operator<T> {return std::upper_bound(begin(), end(), val);}
-    inline constexpr iterator upper_bound(const T& val, const function<bool(T,T)>& f) {return std::upper_bound(begin(), end(), val, f);}
+    inline constexpr iterator upper_bound(const T& val, const std::function<bool(T,T)>& f) {return std::upper_bound(begin(), end(), val, f);}
     inline constexpr ll size() const {return sz_;}
     inline constexpr ll maxsize() const {return max_sz_;}
     inline constexpr bool empty() const {return sz_ == 0;}
@@ -573,7 +580,7 @@ class list{
                 return;
             }
         }
-        for (int i = last; i < sz_; ++i){swap(A[i-count], A[i]);}
+        for (int i = last; i < sz_; ++i){std::swap(A[i-count], A[i]);}
         for (int i = sz_-count; i < sz_; ++i){A[i].~T();}
         sz_ -= count;
     }
@@ -597,5 +604,6 @@ class list{
     T* A;
 };
 
+}
 
 #endif /* LIST__HPP_ */

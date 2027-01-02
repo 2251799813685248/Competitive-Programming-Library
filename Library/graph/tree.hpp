@@ -2,15 +2,18 @@
 #ifndef TREE__HPP_
 #define TREE__HPP_
 
+#include <error_output.hpp>
 #include <algorithm>
-#include <array>
+#include <array.hpp>
 #include <cassert>
 #include <functional>
 #include <utility>
 #include <list.hpp>
-#include <deque.hpp>
+#include <deque2.hpp>
 #include <graph.hpp>
-using namespace std;
+
+namespace a1073741824{
+
 using pii = array<int,2>;
 
 
@@ -23,8 +26,7 @@ struct NoWeightTree : public NoWeightGraph{
 
     void add_edge(int u, int v){
         if (M == N-1){
-            cerr << "Tree must have exactly N-1 edges." << endl;
-            assert(false);
+            log_error<true>("Tree must have exactly N-1 edges.");
         }
         E[u].append({v,M});
         E[v].append({u,M});
@@ -119,8 +121,8 @@ template<typename INT> int tree_centroid(int N, const list<list<INT>>& E){
 }
 
 /// @brief 与えられた木を指定した頂点で分解する。{{頂点数, 根(分解した頂点のすぐ隣の頂点)}, 隣接頂点リスト}の形で返ってくる
-template<typename INT> list<pair<pair<int, int>, list<list<INT>>>> tree_decomposition(int N, const list<list<INT>>& E, int centroid){
-    list<pair<pair<int, int>, list<list<INT>>>> res;
+template<typename INT> list<std::pair<std::pair<int, int>, list<list<INT>>>> tree_decomposition(int N, const list<list<INT>>& E, int centroid){
+    list<std::pair<std::pair<int, int>, list<list<INT>>>> res;
     list<bool> used(N+1, 0);
     deque2<int> st;
     used[centroid] = true;
@@ -143,11 +145,11 @@ template<typename INT> list<pair<pair<int, int>, list<list<INT>>>> tree_decompos
                 st.append(w);
             }
         }
-        sort(vertex_list.begin(), vertex_list.end());
-        res.append(make_pair(make_pair(subtreesize, (int)(lower_bound(vertex_list.begin(), vertex_list.end(), subtreeroot)-vertex_list.begin())), list<list<INT>>(subtreesize+1)));
+        std::sort(vertex_list.begin(), vertex_list.end());
+        res.append(std::make_pair(std::make_pair(subtreesize, (int)(std::lower_bound(vertex_list.begin(), vertex_list.end(), subtreeroot)-vertex_list.begin())), list<list<INT>>(subtreesize+1)));
         for (pii& e : edges){
-            int u = lower_bound(vertex_list.begin(), vertex_list.end(), e[0]) - vertex_list.begin();
-            int v = lower_bound(vertex_list.begin(), vertex_list.end(), e[1]) - vertex_list.begin();
+            int u = std::lower_bound(vertex_list.begin(), vertex_list.end(), e[0]) - vertex_list.begin();
+            int v = std::lower_bound(vertex_list.begin(), vertex_list.end(), e[1]) - vertex_list.begin();
             res.back().second[u].append(v);
             res.back().second[v].append(u);
         }
@@ -156,11 +158,11 @@ template<typename INT> list<pair<pair<int, int>, list<list<INT>>>> tree_decompos
 }
 
 template <typename INT>
-pair<list<INT>, list<pair<INT, list<INT>>>> subtree_size(int N, const list<list<INT>>& E, int root) {
+std::pair<list<INT>, list<std::pair<INT, list<INT>>>> subtree_size(int N, const list<list<INT>>& E, int root) {
     list<bool> used(N, false);
     list<INT> res(N, 0);
-    list<pair<INT, list<INT>>> res2(N, {static_cast<INT>(-1), list<INT>()});
-    function<INT(INT)> dfs = [&](INT n){
+    list<std::pair<INT, list<INT>>> res2(N, {static_cast<INT>(-1), list<INT>()});
+    std::function<INT(INT)> dfs = [&](INT n){
         used[n] = true;
         for (auto& w : E[n]){
             if (used[w]){continue;}
@@ -173,7 +175,7 @@ pair<list<INT>, list<pair<INT, list<INT>>>> subtree_size(int N, const list<list<
     };
     used[root] = true;
     res[root] = dfs(root);
-    return make_pair(res, res2);
+    return std::make_pair(res, res2);
 }
 
 
@@ -198,8 +200,7 @@ public:
 
     void init(){
         if (M != N-1){
-            cerr << "Tree must have exactly N-1 edges." << endl;
-            assert(false);
+            log_error<true>("Tree must have exactly N-1 edges.");
         }
         
         parent.assign(N, {-1, -1});
@@ -210,15 +211,14 @@ public:
         list<bool> heavy(N-1, false);
         list<int> heavy_child_edge_id(N, -1);
 
-        function<void(int,int)> dfs = [&](int now, int prev_edge_id){
+        std::function<void(int,int)> dfs = [&](int now, int prev_edge_id){
             visiting[now] = true;
             dfs_order.append(now);
             int subtree_size_max = -1;
             int subtree_size_max_edge_id = -1;
-            for (auto [w,id] : E[now]){
+            for (const auto& [w, id] : E[now]){
                 if (used[w] && visiting[w] && id != prev_edge_id){
-                    cerr << "Cycle detected." << endl;
-                    assert(false);
+                    log_error<true>("Cycle detected.");
                 }
                 if (used[w]){continue;}
                 used[w] = true;
@@ -279,7 +279,7 @@ public:
             t++;
             int hcei = heavy_child_edge_id[n];
             int hc = -1;
-            for (auto [w, id] : E[n]){
+            for (const auto& [w, id] : E[n]){
                 if (dfs_order_inv[w] != -1){continue;}
                 if (id == hcei){hc = w;continue;}
                 dq.append(w);
@@ -375,7 +375,7 @@ public:
                 u = parent[heavy_block[heavy_block_id[u][0]][0]][0];
             }
         }
-        res.append({heavy_block_id[u][0], min(heavy_block_id[u][1], heavy_block_id[v][1]), max(heavy_block_id[u][1], heavy_block_id[v][1])+1});
+        res.append({heavy_block_id[u][0], std::min(heavy_block_id[u][1], heavy_block_id[v][1]), std::max(heavy_block_id[u][1], heavy_block_id[v][1])+1});
         return res;
     }
 
@@ -405,12 +405,11 @@ public:
     private:
     void check_initialized(){
         if (initialized){return;}
-        cerr << "ValueError: HLD info is not initialized" << endl;
-        assert(false);
+        log_error<true>("ValueError: HLD info is not initialized");
     }
 
 };
 
-
+}
 
 #endif /* TREE__HPP_ */

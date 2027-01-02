@@ -2,17 +2,20 @@
 #ifndef FPS__HPP_
 #define FPS__HPP_
 
-#include <fastio.hpp>
+#include <iterator>
+#include <initializer_list>
 #include <list.hpp>
 #include <modint.hpp>
 #include <mod_table.hpp>
-using namespace std;
+
+namespace a1073741824{
+
 using ll = long long;
 using uint = unsigned;
 
-#ifndef LEN_DEFINED
-#define LEN_DEFINED
-template<typename T> inline constexpr ll len(const T& A){return ssize(A);}
+#ifndef CPL_LEN_DEFINED
+#define CPL_LEN_DEFINED
+template<typename T> inline constexpr ll len(const T& A){return std::ssize(A);}
 #endif
 
 
@@ -31,7 +34,7 @@ struct FormalPowerSeries{
         f.assign(_init.begin(), _init.end());
         sz = f.size();
     }
-    template<typename U> inline constexpr FormalPowerSeries(initializer_list<U> _init) : FormalPowerSeries(list<U>(_init)){}
+    template<typename U> inline constexpr FormalPowerSeries(std::initializer_list<U> _init) : FormalPowerSeries(list<U>(_init)){}
     inline constexpr uint size() const {return sz;}
     inline constexpr bool empty() const {return size() == 0;}
     inline constexpr mint* data() {return empty() ? nullptr : &f[0];}
@@ -77,5 +80,7 @@ struct FormalPowerSeries{
         return res;
     }
 };
+
+}
 
 #endif /* FPS__HPP_ */

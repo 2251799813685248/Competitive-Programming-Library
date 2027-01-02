@@ -2,10 +2,11 @@
 #ifndef UNION_FIND_HPP_
 #define UNION_FIND_HPP_
 
+#include <iterator>
+#include <utility>
 #include <list.hpp>
-using namespace std;
 
-
+namespace a1073741824{
 
 //UnionFind.hpp
 /// @brief UnionFind木
@@ -68,7 +69,7 @@ struct UnionFind{
         }
 
         groups--;
-        swap(P[node1], P[node2]);
+        std::swap(P[node1], P[node2]);
         
         if (-A[root1] > -A[root2]){
             A[root1] += A[root2];
@@ -95,7 +96,7 @@ struct UnionFind{
     list<list<int>> enumerate_all_cc(){
         list<list<int>> res_all;
         list<bool> used(A.size(), false);
-        for (int i = 0; i < ssize(A); i++){
+        for (int i = 0; i < std::ssize(A); i++){
             if (used[i]){continue;}
             list<int> res;
             res.append(i);
@@ -112,7 +113,6 @@ struct UnionFind{
     }
 };
 
-
-
+}
 
 #endif /* UNION_FIND_HPP_ */

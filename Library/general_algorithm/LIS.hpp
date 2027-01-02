@@ -4,9 +4,9 @@
 
 #include <list.hpp>
 #include <algorithm>
-using namespace std;
 
 
+namespace a1073741824{
 
 /// @brief 最長増加部分列（LIS）の長さを返します
 /// @tparam Strict 狭義単調増加の場合 true, 広義単調増加の場合 false
@@ -16,8 +16,8 @@ using namespace std;
 /// @note 1.2 最長増加部分列の長さの取得
 /// @see https://zenn.dev/reputeless/books/standard-cpp-for-competitive-programming/viewer/lis
 template <bool Strict, class Type>
-size_t LIS_length(const std::list<Type>& v){
-    std::list<Type> dp;
+size_t LIS_length(const list<Type>& v){
+    list<Type> dp;
 
     auto it = dp.begin();
 
@@ -53,13 +53,13 @@ size_t LIS_length(const std::list<Type>& v){
 /// @note 1.4 最長増加部分列の復元
 /// @see https://zenn.dev/reputeless/books/standard-cpp-for-competitive-programming/viewer/lis
 template <bool Strict, class Type>
-std::list<int> LIS_construction(const std::list<Type>& v)
+list<int> LIS_construction(const list<Type>& v)
 {
-    std::list<Type> dp;
+    list<Type> dp;
 
     auto it = dp.begin();
 
-    std::list<int> positions;
+    list<int> positions;
 
     for (const auto& elem : v)
     {
@@ -84,7 +84,7 @@ std::list<int> LIS_construction(const std::list<Type>& v)
         }
     }
 
-    std::list<int> subseq(dp.size());
+    list<int> subseq(dp.size());
 
     int si = static_cast<int>(subseq.size()) - 1;
 
@@ -105,7 +105,7 @@ std::list<int> LIS_construction(const std::list<Type>& v)
     return subseq;
 }
 
-
+}
 
 
 #endif /* LIS_HPP_ */

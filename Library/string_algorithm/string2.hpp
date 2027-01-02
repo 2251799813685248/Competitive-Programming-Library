@@ -3,7 +3,7 @@
 #define STRING_HPP_
 #include <list.hpp>
 
-// using namespace std;
+namespace a1073741824{
 
 
 class string2 : public list<char>{
@@ -14,5 +14,6 @@ class string2 : public list<char>{
 
 };
 
+}
 
 #endif /* STRING_HPP_ */

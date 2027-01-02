@@ -2,11 +2,15 @@
 #ifndef GEOMETRY__HPP_
 #define GEOMETRY__HPP_
 
+#include <cassert>
+#include <utility>
 #include <list.hpp>
 #include <queue>
-#include <array>
+#include <array.hpp>
 #include <algorithm>
-using namespace std;
+
+namespace a1073741824{
+
 using ll = long long;
 using pll = array<ll,2>;
 
@@ -66,7 +70,7 @@ template<typename T> list<array<T, 2>> static_convex_hull_above(const list<array
 
 /// @brief {x,y}の辞書順に点をソートした時、最小の点から始めて反時計回りに回るように凸包の頂点をすべて列挙する。
 template<typename T> list<array<T, 2>> static_convex_hull(list<array<T, 2>> A){
-    sort(vall(A));
+    std::sort(A.begin(), A.end());
     auto B = static_convex_hull_below(A);
     auto C = static_convex_hull_above(A);
     for (int i = (int)C.size()-2; i > 0; i--){
@@ -143,5 +147,6 @@ template<typename T> inline constexpr bool compare_argument(const array<T, 2>& a
     }
 }
 
+}
 
 #endif /* GEOMETRY__HPP_ */

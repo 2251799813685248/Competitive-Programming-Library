@@ -22,6 +22,8 @@
 #endif
 #endif
 
+namespace a1073741824{
+
 template<class T> class matrix;
 
 namespace matrix_modint_detail {
@@ -781,5 +783,6 @@ Matrix power(Matrix base, unsigned long long exponent) {
 #undef CPL_MATRIX_MODINT_AVX512
 #endif
 
+}
 
 #endif /* MATRIX_MODINT__HPP_ */

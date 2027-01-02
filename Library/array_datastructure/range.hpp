@@ -6,9 +6,12 @@
 #include <iostream>
 #include <cassert>
 #include <functional>
+
+namespace a1073741824{
+
 using uint = unsigned int;
 using ll = long long;
-using namespace std;
+
 
 
 class range{
@@ -22,5 +25,6 @@ class range{
     int step_;
 };
 
+}
 
 #endif /* RANGE__HPP_ */

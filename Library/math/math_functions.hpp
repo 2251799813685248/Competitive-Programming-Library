@@ -2,11 +2,13 @@
 #ifndef MATH_FUNCTION_HPP_
 #define MATH_FUNCTION_HPP_
 
-#include <fastio.hpp>
-#include <array>
+#include <error_output.hpp>
+#include <array.hpp>
 #include <cmath>
 #include <cassert>
-using namespace std;
+
+namespace a1073741824{
+
 using ll = long long;
 using ld = long double;
 using ull = unsigned long long;
@@ -96,7 +98,7 @@ constexpr ll isqrt(ull N){
 #ifdef DEBUG_a1073741824
     if (N > 15000000000000000000ull){log_error("N must less than or equal 15000000000000000000ull");}
 #endif
-    ull ret = sqrt(N);
+    ull ret = std::sqrt(N);
     while (ret*ret > N){
         ret--;
     }
@@ -252,9 +254,6 @@ inline constexpr ll cipolla(ll a, const ll M){
     return x[0];
 }
 
-
-
-
-
+}
 
 #endif /* MATH_FUNCTION_HPP_ */

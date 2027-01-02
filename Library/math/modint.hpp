@@ -2,12 +2,15 @@
 #ifndef MODINT__HPP_
 #define MODINT__HPP_
 
+#include <utility>
 #include <math_functions.hpp>
+
+namespace a1073741824{
 
 using ll = long long;
 using uint = unsigned int;
 using ull = unsigned long long;
-using namespace std;
+
 
 template <uint M>
 struct constant_modint {
@@ -123,11 +126,13 @@ struct dynamic_modint {
         ll a = val, b = mod(), u = 1, v = 0;
         while (b) {
             ll t = a / b;
-            a -= t * b; swap(a, b);
-            u -= t * v; swap(u, v);
+            a -= t * b; std::swap(a, b);
+            u -= t * v; std::swap(u, v);
         }
         return dynamic_modint(u);
     }
 };
+
+}
 
 #endif /* MODINT__HPP_ */

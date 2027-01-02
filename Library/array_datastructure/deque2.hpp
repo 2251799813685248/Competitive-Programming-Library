@@ -2,12 +2,13 @@
 #ifndef DEQUE__HPP_
 #define DEQUE__HPP_
 
-#include <fastio.hpp>
+#include <error_output.hpp>
 #include <deque>
+
+namespace a1073741824{
+
 using ll = long long;
 using uint = unsigned int;
-
-
 
 template <typename T>
 class deque2 {
@@ -82,4 +83,5 @@ private:
     std::deque<T> A;
 };
 
+}
 #endif /* DEQUE__HPP_ */

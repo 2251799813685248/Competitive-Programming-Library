@@ -2,7 +2,12 @@
 #ifndef FPS_OPERATION_HPP_
 #define FPS_OPERATION_HPP_
 
-#include <array>
+#include <bit>
+#include <cstddef>
+#include <cstdint>
+#include <cstring>
+#include <utility>
+#include <array.hpp>
 #include <list.hpp>
 #include <algorithm>
 #if defined(__x86_64__) || defined(__i386__)
@@ -15,9 +20,8 @@
 #include <prime_and_divisors.hpp>
 #include <modint.hpp>
 
+namespace a1073741824{
 
-
-using namespace std;
 using ll = long long;
 using uint = unsigned;
 using ull = unsigned long long;
@@ -443,8 +447,8 @@ private:
     template<bool InverseButterfly, bool InverseRoots>
     void transform(fps<M>& F) const {
         if (F.empty()) return;
-        F.f.reserve(bit_ceil<uint>(F.sz));
-        F.resize(bit_ceil<uint>(F.sz));
+        F.f.reserve(std::bit_ceil<uint>(F.sz));
+        F.resize(std::bit_ceil<uint>(F.sz));
         const int n = F.size();
         assert(unsigned(n) <= (1u << log_max_length));
         auto* a = &F[0];
@@ -473,7 +477,7 @@ private:
     static int convolution_capacity(const fps<M>& a, const fps<M>& b) {
         if (a.empty() || b.empty() || std::min(a.size(),b.size()) <= 60) return 0;
         if (std::max(a.size(),b.size())/std::min(a.size(),b.size()) >= 16) return 0;
-        return bit_ceil<uint>(a.size()+b.size()-1);
+        return std::bit_ceil<uint>(a.size()+b.size()-1);
     }
     fps<M> convolution_owned(fps<M> F1, fps<M> F2) const {
         int n = F1.size(), m = F2.size();
@@ -492,7 +496,7 @@ private:
             if (n < m) { std::swap(n,m); std::swap(F1,F2); }
             // Overlap-add: reuse the short operand's transform for each block
             // instead of padding it to the length of the entire long operand.
-            const int length = bit_ceil<uint>(2*m-1), step = length-m+1;
+            const int length = std::bit_ceil<uint>(2*m-1), step = length-m+1;
             F2.f.reserve(length); F2.resize(length);
             inplaceDFT(F2);
             fps<M> block(length), ans(n+m-1);
@@ -508,7 +512,7 @@ private:
             }
             return ans;
         }
-        const int size = bit_ceil<uint>(n+m-1);
+        const int size = std::bit_ceil<uint>(n+m-1);
         assert(unsigned(size) <= (1u << log_max_length));
         F1.f.reserve(size); F2.f.reserve(size);
         F1.resize(size); F2.resize(size);
@@ -560,13 +564,13 @@ public:
         return convolution_owned(std::move(copy),std::move(b));
     }
     fps<M> add(const fps<M>& F1, const fps<M>& F2) const {
-        fps<M> ret(max(F1.size(),F2.size()));
+        fps<M> ret(std::max(F1.size(),F2.size()));
         for (uint i = 0; i < F1.size(); ++i) ret[i] = F1[i];
         for (uint i = 0; i < F2.size(); ++i) ret[i] += F2[i];
         return ret;
     }
     fps<M> subtract(const fps<M>& F1, const fps<M>& F2) const {
-        fps<M> ret(max(F1.size(),F2.size()));
+        fps<M> ret(std::max(F1.size(),F2.size()));
         for (uint i = 0; i < F1.size(); ++i) ret[i] = F1[i];
         for (uint i = 0; i < F2.size(); ++i) ret[i] -= F2[i];
         return ret;
@@ -579,7 +583,7 @@ public:
         fps<M> res{F[0].inv()};
         for (int d = 1; d < n; d <<= 1) {
             fps<M> f(2*d), g(2*d);
-            for (int j = 0, limit = min<int>(F.size(),2*d); j < limit; ++j) f[j] = F[j];
+            for (int j = 0, limit = std::min<int>(F.size(),2*d); j < limit; ++j) f[j] = F[j];
             for (int j = 0; j < d; ++j) g[j] = res[j];
             inplaceDFT(f); inplaceDFT(g);
             const mint<M> iz = mint<M>(2*d).inv();
@@ -609,7 +613,7 @@ public:
 
         if (n < m){return {fps<M>{}, F};}
 
-        if (min(m, n-m+1) <= 100){
+        if (std::min(m, n-m+1) <= 100){
             fps<M> res(n-m+1);
             mint<M> t = G.f.back().inv();
             for (int i = n-1; i >= m-1; i--){
@@ -648,7 +652,7 @@ public:
             res.f.pop();
             res.sz--;
         }
-        reverse(vall(res.f));
+        std::reverse(vall(res.f));
         auto res2 = subtract(F2, convolution(res, G2));
         while (!res2.f.empty() && res2.f.back() == 0){
             res2.f.pop();
@@ -667,7 +671,7 @@ public:
         int n = F.sz, m = G.sz;
         if (n < m) return F;
 
-        if (min(m, n-m+1) <= 100){
+        if (std::min(m, n-m+1) <= 100){
             const bool monic = (G[m-1] == mint<M>(1));
             const mint<M> inverse_leading_coefficient = monic ? mint<M>(1) : G[m-1].inv();
             for (int i = n-1; i >= m-1; i--){
@@ -775,7 +779,7 @@ public:
         assert(n >= 0);
         if (n == 0) return fps<M>(0);
         assert(!F.empty() && F[0] == 1);
-        const int degree = min<int>(F.size(),n)-1;
+        const int degree = std::min<int>(F.size(),n)-1;
         fps<M> derivative(degree);
         for (int i = 0; i < degree; ++i) derivative[i] = F[i+1]*mint<M>(i+1);
         auto res = convolution(std::move(derivative),inv(F,n));
@@ -791,15 +795,15 @@ public:
         fps<M> ret(n);
         if (k == 0) { ret[0] = 1; return ret; }
         int lowest = 0;
-        while (lowest < min<int>(F.size(),n) && F[lowest] == 0) ++lowest;
-        if (lowest == min<int>(F.size(),n)) return ret;
+        while (lowest < std::min<int>(F.size(),n) && F[lowest] == 0) ++lowest;
+        if (lowest == std::min<int>(F.size(),n)) return ret;
         // Check before multiplying, including k = ULLONG_MAX.
         if (lowest > 0 && k > ull((n-1)/lowest)) return ret;
         const int offset = ull(lowest)*k;
         const int precision = n-offset;
         const auto leading = F[lowest], inverse_leading = leading.inv();
         fps<M> g(precision);
-        for (int i = 0, limit = min<int>(precision,F.size()-lowest); i < limit; ++i)
+        for (int i = 0, limit = std::min<int>(precision,F.size()-lowest); i < limit; ++i)
             g[i] = F[lowest+i]*inverse_leading;
         auto logarithm = log(g,precision,mtable);
         const mint<M> exponent = k;
@@ -811,7 +815,7 @@ public:
     }
     // f(g(x)) mod x^len(f) を求める
     fps<M> composition(fps<M> f, fps<M> g, const mod_table<M>& mtable) const {
-        f.resize(max(f.size(),g.size()));
+        f.resize(std::max(f.size(),g.size()));
         int N = f.size();
         if (N == 0) return fps<M>(0);
 
@@ -834,7 +838,7 @@ public:
 
         auto rec = [&](auto &rec, int n, int k, fps<M> &Q) -> fps<M> {
             if (n == 1) {
-                reverse(f.f.begin(), f.f.end());
+                std::reverse(f.f.begin(), f.f.end());
                 fps<M> p(2*k);
                 for (int i = 0; i < k; i++) p[2 * i] = f[i];
                 return p;
@@ -875,7 +879,7 @@ public:
         for(int i = 0; i < n; i++) Q[i].val = g[i].val == 0 ? 0 : M-g[i].val;
         fps<M> p = rec(rec, n, 1, Q);
         p.resize(n);
-        reverse(p.f.begin(), p.f.end());
+        std::reverse(p.f.begin(), p.f.end());
         p.resize(N);
         return p;
     }
@@ -901,7 +905,7 @@ public:
 
         for (auto& x: f.f) x = -x;
         f.resize(n), wt.resize(n);
-        reverse(vall(wt.f));
+        std::reverse(vall(wt.f));
         fps<M>&P = wt, &Q = f;
         P.resize(4 * n), Q.resize(4 * n);
 
@@ -940,9 +944,9 @@ public:
             auto FFT_x = [&](fps<M>& A, int l, int r) {
                 fps<M> t(2 * n);
                 for (int j = l; j < r; j++) {
-                    copy(A.f.begin() + 2 * n * j, A.f.begin() + 2 * n * (j + 1), t.f.begin());
+                    std::copy(A.f.begin() + 2 * n * j, A.f.begin() + 2 * n * (j + 1), t.f.begin());
                     inplaceDFT(t);
-                    copy(vall(t.f), A.f.begin() + 2 * n * j);
+                    std::copy(vall(t.f), A.f.begin() + 2 * n * j);
                 }
             };
 
@@ -958,20 +962,20 @@ public:
 
             fps<M> F(2 * n), G(2 * n), p(n), q(n);
             for (int j = 0; j < 2 * k; j++) {
-                copy(P.f.begin() + 2 * n * j, P.f.begin() + 2 * n * (j + 1), F.f.begin());
-                copy(Q.f.begin() + 2 * n * j, Q.f.begin() + 2 * n * (j + 1), G.f.begin());
+                std::copy(P.f.begin() + 2 * n * j, P.f.begin() + 2 * n * (j + 1), F.f.begin());
+                std::copy(Q.f.begin() + 2 * n * j, Q.f.begin() + 2 * n * (j + 1), G.f.begin());
                 for (int i = 0; i < n; i++) {
                     p[i] = W[i] * (F[2 * i] * G[2 * i + 1] - F[2 * i + 1] * G[2 * i]);
                     q[i] = G[2 * i] * G[2 * i + 1];
                 }
                 normalized_IDFT(p), normalized_IDFT(q);
-                fill(p.f.begin() + n / 2, p.f.end(), 0);
-                fill(q.f.begin() + n / 2, q.f.end(), 0);
-                copy(vall(p.f), P.f.begin() + n * j);
-                copy(vall(q.f), Q.f.begin() + n * j);
+                std::fill(p.f.begin() + n / 2, p.f.end(), 0);
+                std::fill(q.f.begin() + n / 2, q.f.end(), 0);
+                std::copy(vall(p.f), P.f.begin() + n * j);
+                std::copy(vall(q.f), Q.f.begin() + n * j);
             }
-            fill(P.f.begin() + 2 * n * k, P.f.end(), 0);
-            fill(Q.f.begin() + 2 * n * k, Q.f.end(), 0);
+            std::fill(P.f.begin() + 2 * n * k, P.f.end(), 0);
+            std::fill(Q.f.begin() + 2 * n * k, Q.f.end(), 0);
             for (int j = 0; j < 4 * k; j++) Q[n * j] = 0;
             n /= 2, k *= 2;
         }
@@ -981,7 +985,7 @@ public:
         for (auto& x: P.f) x *= ik;
         inplaceIDFT(P);
         for (auto& x: P.f) x *= ik;
-        reverse(vall(P.f));
+        std::reverse(vall(P.f));
         P.resize(m + 1);
         return P;
     }
@@ -1062,21 +1066,21 @@ constant_modint<M> Bostan_Mori(const ll N, FormalPowerSeries<M> P, FormalPowerSe
     const int maxloop = (N == 1 ? 1 : 65-__builtin_clzll(N-1));
     for (int _i_ = 0; _i_ < maxloop; _i_++){
         Q_minus.resize(Q.size());
-        for (size_t i = 0; i < Q_minus.size(); i += 2){
+        for (std::size_t i = 0; i < Q_minus.size(); i += 2){
             Q_minus[i] = Q[i];
         }
-        for (size_t i = 1; i < Q_minus.size(); i += 2){
+        for (std::size_t i = 1; i < Q_minus.size(); i += 2){
             Q_minus[i].val = (M-1)*Q[i].val%M;
         }
         auto A = op.convolution(P,Q_minus);
         auto B = op.convolution(Q,Q_minus);
         Q.resize((B.size()+1)/2);
-        for (size_t i = 0; i < B.size(); i += 2){
+        for (std::size_t i = 0; i < B.size(); i += 2){
             Q[i/2] = B[i];
         }
 
         P.resize((A.size() + ((N & (1<<_i_)) == 0)) / 2);
-        for (size_t i = ((N & (1<<_i_)) != 0); i < A.size(); i += 2){
+        for (std::size_t i = ((N & (1<<_i_)) != 0); i < A.size(); i += 2){
             P[i/2] = A[i];
         }
     }
@@ -1238,6 +1242,8 @@ FormalPowerSeries<M> polynomial_interpolation(const list<constant_modint<M>>& X,
         );
     };
     return interpolate(interpolate, 0, N, 0);
+}
+
 }
 
 #endif /* FPS_OPERATION_HPP_ */
